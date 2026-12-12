@@ -1,8 +1,8 @@
-import { legacyTax } from './legacy';
-import type { TaxFactory } from './model';
-
 export type { TaxFactory, TaxModel, TaxYearInput } from './model';
 export { legacyTax, legacyTaxRate } from './legacy';
+export { TAXP, DEFAULT_START_YEAR, taxParams, personalTax, corpTax, type TaxParams } from './params';
+export { taxIndiv, blueDeduction, bizTaxEstimate, realEstateIncome } from './indiv';
+export { taxCorp } from './corp';
+export { buyerCompare, asNewCorp, asSalary, BUYER_NAME, type BuyerRow } from './compare';
 
-/** calc が使う税の計算方式 */
-export const defaultTax: TaxFactory = legacyTax;
+export { defaultTax } from './default';

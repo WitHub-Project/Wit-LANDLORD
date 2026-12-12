@@ -34,6 +34,10 @@ export const CORP_COST_DEFAULT = 30;
 
 const BLUE: readonly BlueDeduction[] = [0, 10, 65, 75];
 
+/** 計算があふれないよう、数字の大きさに上限を設ける（1,000億円・試作版にはない。DEC-007） */
+const MAX_ABS = 1e7;
+const clampAbs = (x: number | null) => (x === null ? null : Math.max(-MAX_ABS, Math.min(MAX_ABS, x)));
+
 /** 入力を数字にそろえ、空欄を目安で埋める。埋めた項目は guess に残す（試作版の norm と同じ） */
 export function norm(f: Form): Norm {
   const g: Norm['guess'] = {};
@@ -43,7 +47,7 @@ export function norm(f: Form): Norm {
   const unit = type === 'newUnit' || type === 'usedUnit';
   const n: Partial<Record<NumKey, number>> = {};
   const set = (k: NumKey, def: number) => {
-    const x = num(f[k]);
+    const x = clampAbs(num(f[k]));
     if (x === null) {
       n[k] = def;
       g[k] = def;
@@ -100,5 +104,8 @@ export function norm(f: Form): Norm {
   d.hold = Math.max(1, Math.min(40, Math.round(d.hold)));
   d.years = Math.max(1, Math.min(50, Math.round(d.years)));
   d.cap = Math.max(1, d.cap);
+  // 金利は 0〜30%（試作版にはない上限。DEC-007）
+  d.rate = Math.max(0, Math.min(30, d.rate));
+  if (d.exitPrice !== null) d.exitPrice = clampAbs(d.exitPrice);
   return d;
 }

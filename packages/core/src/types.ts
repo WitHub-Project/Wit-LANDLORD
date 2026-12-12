@@ -65,6 +65,8 @@ export type Form = Partial<Record<NumKey, RawNum>> & {
   blue?: BlueDeduction | string;
   bizScale?: boolean;
   corpNew?: boolean;
+  /** 1年目の暦年（税の設定表 TAXP を選ぶ）。画面が今日の年を入れる。省略時は 2026 */
+  startYear?: number;
 };
 
 /** norm のあと。数字の欄はすべて数（exitPrice だけは空欄なら null） */

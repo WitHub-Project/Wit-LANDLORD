@@ -219,7 +219,7 @@ export function adviceTips(d: Norm, j: JudgeResult, extra: Tip[] = [], opt: Calc
   if ((r.ads + d.otherDebt) / Math.max(1, d.income) > 0.4)
     a.push([
       '借りすぎに注意する',
-      `ほかのローンと合わせた返済は年収の${Math.round(((r.ads + d.otherDebt) / d.income) * 100)}%です。空室が続いたとき、給料だけで支えられるか確かめてください。`,
+      `ほかのローンと合わせた返済は年収の${Math.round(((r.ads + d.otherDebt) / Math.max(1, d.income)) * 100)}%です。空室が続いたとき、給料だけで支えられるか確かめてください。`,
     ]);
   if (d.bg === 'tax')
     a.push([

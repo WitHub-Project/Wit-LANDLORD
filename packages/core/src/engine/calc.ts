@@ -1,6 +1,6 @@
 import type { CalcResult, Norm, ScenarioKey, ScenarioMods, YearRow } from '../types';
 import type { TaxFactory } from '../tax/model';
-import { defaultTax } from '../tax/index';
+import { defaultTax } from '../tax/default';
 import { LEGAL, SALE_FEE, SCN } from './constants';
 import { irr, pay } from './util';
 

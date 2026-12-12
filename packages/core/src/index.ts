@@ -7,3 +7,4 @@ export { judge, SCORE_KEYS } from './engine/judge';
 export { levers, margins, type Levers, type Margins } from './engine/levers';
 export { BG, BASE, bgOf, sampleForm, type Background } from './samples';
 export * from './tax/index';
+export * from './narrative/index';

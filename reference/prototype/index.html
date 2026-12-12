@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大家さんになる前に</title>
+<meta name="claude:search" content="不動産投資をはじめて考える人のための投資判断サイト。背景・家計・物件・ローンを入力すると、端末の中だけで計算し「適正・条件つき・見送り」を判定、年表の未来ストーリーと数字つきの助言を出す。間取り図のような太い壁と部屋で進む、日本語の不動産投資シミュレーター・診断ツール。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE まじめな道具。やさしい言葉、静かな画面
+   IDEA 不動産の「間取り図」。背景も手順も、太い壁で仕切られた部屋として並ぶ
+   PICTURE 8つの背景がそのまま8部屋になった一枚の間取り図
+   COLOUR 白地に墨の壁、たたみの若草・板の間の小麦・水まわりの水色、判子の朱
+   TYPE Zen Kaku Gothic New 一本（900と400の差で見せる）
+   LAYOUT PCは間取り図を全幅4列、スマホは2列。入力と結果は縦一列で読む */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171c);--ink:light-dark(#1c2129,#eef0f2);--sub:light-dark(#545c68,#b0b7c1);--wall:light-dark(#1c2129,#c9ced6);--line:light-dark(#d5d9de,#3a414c);--soft:light-dark(#f3f4f2,#1f242b);
+--tatami:light-dark(#dde9b4,#3b4720);--floor:light-dark(#f8e2b3,#52401c);--water:light-dark(#cde7f4,#1d4152);--red:light-dark(#c8321a,#ff7a5f);--go:light-dark(#2d6a1e,#a3d977);--fix:light-dark(#8a5a00,#f2c14e);--stop:light-dark(#c01f1f,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;line-break:strict}h1,h2,h3,.room,.btn,.f label{word-break:auto-phrase}
+.in{max-width:1080px;margin:auto;padding:0 max(16px,3vw)}
+h1,h2,h3{line-height:1.25;text-wrap:balance;margin:0;font-weight:900}h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(25px,3.6vw,34px)}h3{font-size:19px}
+p{margin:.5em 0}.sub{color:var(--sub)}.sm{font-size:14px}.nw{white-space:nowrap}a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:48px;padding:10px 24px;border:3px solid var(--wall);background:var(--wall);color:var(--bg);font-weight:700;border-radius:0}.btn.b{background:none;color:var(--ink)}.btn:hover{background:var(--red);border-color:var(--red);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:10px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}.brand b{font-size:17px;font-weight:900}
+.halls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:4px solid var(--wall)}
+.halls a{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:15px;line-height:40px;border-right:4px solid var(--wall);background:var(--bg)}.halls a:last-child{border:0}
+.halls a.done{background:var(--tatami)}.halls a[aria-current]{background:var(--wall);color:var(--bg)}
+section.st{padding:clamp(24px,4vw,44px) 0 clamp(40px,6vw,72px)}
+@media(max-width:600px){.halls a{font-size:13px}.halls,.halls a{border-width:3px}.halls a{border-width:0 3px 0 0}.brand .sm{display:none}}
+</style>
+<header class="top"><div class="in"><div class="brand"><b>大家さんになる前に</b><span class="sm sub">入力した内容は、この端末の外に送りません</span></div>
+<nav class="halls" id="nav" aria-label="手順"></nav></div></header>
+<main class="in">
+<style>
+.plan{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));border:7px solid var(--wall);background:var(--wall);gap:7px;margin:22px 0 26px}
+.room{position:relative;border:0;border-radius:0;text-align:left;padding:14px 14px 12px;min-height:178px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--bg)}
+.room:nth-child(1),.room:nth-child(8){grid-column:span 7;background:var(--tatami)}.room:nth-child(2),.room:nth-child(7){grid-column:span 6;background:var(--floor)}.room:nth-child(3){grid-column:span 5;background:var(--water)}.room:nth-child(4){grid-column:span 6}.room:nth-child(5){grid-column:span 6}.room:nth-child(6){grid-column:span 5;background:var(--water)}
+.room:nth-child(5){background:var(--floor)}
+.room svg{position:absolute;right:8px;top:8px;width:74px;height:74px;stroke:var(--wall);fill:none;stroke-width:1.6;opacity:.55}
+.room b{font-size:17px;line-height:1.35;font-weight:900}.room span{font-size:14px;line-height:1.5}
+.room[aria-pressed=true]{box-shadow:inset 0 0 0 6px var(--red)}.room[aria-pressed=true]::after{content:"あなたの部屋";position:absolute;left:6px;top:6px;background:var(--red);color:var(--bg);font-weight:700;font-size:13px;padding:1px 8px}
+.room:hover{filter:brightness(.96)}
+textarea{width:100%;min-height:112px;padding:12px;border:2px solid var(--wall);background:var(--bg);border-radius:0}
+@media(max-width:760px){.plan{grid-template-columns:repeat(2,minmax(0,1fr));border-width:5px;gap:5px}.plan .room{grid-column:auto;min-height:156px;padding:10px}.room b{font-size:16px}.room span{font-size:13px}.room svg{width:56px;height:56px;right:5px;top:5px}.room[aria-pressed=true]::after{content:"選択中"}}
+</style>
+<section class="st" id="s-why"><h1>その不動産投資、<br>あなたに合っていますか</h1>
+<p class="sub" style="max-width:42em">同じ物件でも、買う理由がちがえば答えは変わります。まず、いちばん近い部屋を選んでください。</p>
+<div class="plan" id="plan"></div>
+<h3><label for="memo">あなたの事情を、自分の言葉で（書かなくても進めます）</label></h3>
+<p class="sm sub">例：「職場に来た営業の人に、節税になるとすすめられた。妻は反対している」。気になる言葉を拾って、助言に反映します。</p>
+<textarea id="memo" maxlength="600"></textarea>
+<p class="row"><button class="btn" data-go="you">次へ：あなたのこと</button></p></section>
+<style>
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;margin:20px 0}
+.f label{font-weight:700;display:block;line-height:1.45}.f .h{font-size:14px;color:var(--sub);line-height:1.55;margin:2px 0 6px}
+.f .w{display:flex;align-items:center;gap:8px}.f input:not([type=checkbox]),.f select{width:100%;max-width:230px;min-height:48px;padding:8px 12px;border:2px solid var(--wall);background:var(--bg);border-radius:0;font-size:17px}.f select{max-width:100%}.f input::placeholder{color:var(--sub);opacity:.85;font-size:15px}
+.f.wide{grid-column:1/-1}.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;min-height:44px;padding:8px 0}.chk input{width:24px;height:24px;flex:none;accent-color:var(--red)}
+.note{background:var(--floor);padding:14px 18px;margin:18px 0}.note ul{margin:.3em 0;padding-left:1.3em}.eg{background:var(--soft);padding:10px 16px;font-size:14px}
+details{border-top:2px solid var(--line);padding:6px 0}details:last-of-type{border-bottom:2px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:9px 0;min-height:44px}
+@media(max-width:640px){.form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="st" id="s-you" hidden><h2>あなたのことを教えてください</h2><p class="eg">いま入っている数字は、選んだ背景に合わせた見本です。ご自分の数字に書きかえてください。</p><div class="form" id="f-you"></div><div id="g-you"></div><p class="row"><button class="btn b" data-go="why">戻る</button><button class="btn" data-go="home">次へ：物件のこと</button></p></section>
+<section class="st" id="s-home" hidden><h2>検討している物件は</h2><p class="eg">販売資料を見ながら入れてください。わからない欄は空欄のままで大丈夫です。目安の数字で計算し、結果で「確かめること」としてお知らせします。</p><div class="form" id="f-home"></div><details><summary>くわしく決めたい人向けの設定</summary><div class="form" id="f-homex"></div></details><div id="g-home"></div><p class="row"><button class="btn b" data-go="you">戻る</button><button class="btn" data-go="money">次へ：お金のこと</button></p></section>
+<section class="st" id="s-money" hidden><h2>お金はどう用意しますか</h2><div class="form" id="f-money"></div><div id="loan"></div><div id="g-money"></div><p class="row"><button class="btn b" data-go="home">戻る</button><button class="btn" data-go="result">判断する</button></p></section>
+<style>
+.ver{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:center}
+.stamp{width:clamp(128px,21vw,196px);aspect-ratio:1;border:7px double var(--c);border-radius:50%;color:var(--c);display:grid;place-content:center;text-align:center;font-weight:900;font-size:clamp(25px,4.4vw,40px);line-height:1.15;transform:rotate(-7deg)}.stamp small{font-size:14px;font-weight:700}
+.go{--c:var(--go)}.fix{--c:var(--fix)}.stop{--c:var(--stop)}
+.flow{display:flex;height:74px;border:5px solid var(--wall);margin:8px 0 6px;background:var(--wall);gap:4px}.flow i{display:block;height:100%}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 18px;font-size:15px}.key div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:baseline}.key i{width:14px;height:14px;border:2px solid var(--wall)}.key b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.blk{margin-top:clamp(34px,5vw,52px)}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;border-top:2px solid var(--line);padding:13px 0}.ck h3{font-size:17px}.ck .val{font-weight:900;font-size:19px;white-space:nowrap;text-align:right}.ck p{grid-column:1/-1;margin:2px 0}.bar{grid-column:1/-1;height:12px;background:var(--soft);border:2px solid var(--wall);margin:5px 0}.bar i{display:block;height:100%;background:var(--c)}.tag{color:var(--c);font-weight:700;font-size:14px;margin-left:8px;white-space:nowrap}
+.try{background:var(--water);padding:18px clamp(14px,3vw,26px);margin-top:26px}.try .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 30px}.try label{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}.try input{width:100%;height:44px;margin:0;accent-color:var(--red)}.mini{font-weight:700;border-top:3px solid var(--wall);padding-top:10px;margin-top:8px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left}td{font-variant-numeric:tabular-nums}thead th{border-bottom:3px solid var(--wall);font-size:14px}td:nth-child(n+2){white-space:nowrap}
+.why td:nth-child(2){white-space:normal;text-align:left;font-size:14px;color:var(--sub)}
+@media(max-width:600px){.try .g{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:7px 4px}.ver{gap:16px}.ver h2{font-size:20px}.stamp{width:112px;font-size:23px}}
+</style>
+<section class="st" id="s-result" hidden><div id="verdict"></div><div id="try"></div><div id="detail"></div></section>
+<style>
+.seg{display:inline-flex;border:3px solid var(--wall);margin:14px 0}.seg button{border:0;border-right:3px solid var(--wall);background:none;min-height:44px;padding:6px 16px;font-weight:700}.seg button:last-child{border:0}.seg button[aria-pressed=true]{background:var(--wall);color:var(--bg)}
+.fig{position:relative;height:330px;margin:10px 0}.fig svg{position:absolute;inset:0;width:100%;height:100%}.fig text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tl{margin:26px 0 8px;padding:0;list-style:none}.tl li{display:grid;grid-template-columns:104px minmax(0,1fr);border-left:7px solid var(--wall);padding:0 0 26px 18px;gap:4px 18px;margin-left:3px}.tl .yr{font-weight:900;font-size:21px;line-height:1.3}.tl .yr small{display:block;font-size:14px;font-weight:500;color:var(--sub)}.tl h3{margin-bottom:4px}.tl p{margin:.2em 0;max-width:40em}
+.tl .num{font-weight:700}.end{background:var(--tatami);padding:18px clamp(16px,3vw,28px);margin-bottom:22px}
+@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr)}.seg{display:flex}.seg button{flex:1;padding:6px 4px;font-size:15px}.fig{height:280px}}
+</style>
+<section class="st" id="s-story" hidden><h2 id="st-h"></h2><p class="sub" id="st-s"></p><div class="seg" id="seg" role="group" aria-label="未来の想定"></div><p class="sm" id="seg-n"></p>
+<div class="fig"><svg id="chart" role="img" aria-label="売れる値段とローンの残りの移り変わり"></svg></div><p class="sm sub" id="chart-n"></p><ol class="tl" id="tl"></ol><div class="end" id="end"></div>
+<p class="row"><button class="btn b" data-go="result">判断に戻る</button><button class="btn" data-go="advice">次へ：まちがえないための助言</button></p></section>
+<style>
+.ad{counter-reset:a;list-style:none;padding:0;margin:18px 0}.ad li{counter-increment:a;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;border-top:2px solid var(--line);padding:14px 0}.ad li::before{content:counter(a);font-weight:900;font-size:30px;line-height:1.1;color:var(--red);grid-row:span 2}.ad p{margin:0;max-width:44em}
+.lev{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:5px;background:var(--wall);border:5px solid var(--wall);margin:14px 0}.lev div{background:var(--bg);padding:14px 16px}.lev div:nth-child(odd){background:var(--floor)}.lev b{display:block;font-size:24px;font-weight:900;line-height:1.3}
+.say{font-weight:700}
+footer{border-top:7px solid var(--wall);margin-top:30px;padding:22px 0 44px;font-size:14px;color:var(--sub)}
+</style>
+<section class="st" id="s-advice" hidden><h2>まちがえないための助言</h2><div id="adv"></div></section>
+<footer><p>この判定は、入力された数字と決まった計算ルールによる目安です。投資の成果を約束するものではなく、金融・税務・法律の専門的な助言に代わるものでもありません。契約の前に、宅地建物取引士・税理士・ファイナンシャルプランナーなどに確かめてください。</p>
+<p>金利の初期値と地域別の利回りは2026年12月時点の公表値を参考にした、このサイトの目安です（<a href="https://reinet.or.jp/?p=39761">日本不動産研究所 第55回不動産投資家調査</a>、<a href="https://www.soico.jp/no1/news/realestate/43184">投資用ローンの公表金利のまとめ</a>）。地方や小さな物件の利回りは、調査値に上乗せした仮の数字です。</p></footer>
+</main>
+<script>
+/* ===== 端末内の判断エンジン（通信なし・金額の単位は万円） ===== */
+const LEGAL={wood:22,steel:34,rc:47};
+const CAP={core:3.6,metro:4.3,city:5.0,local:6.5};           // 地域ごとの期待利回り（%）
+const CAPADD={newUnit:0,usedUnit:.3,newApt:.4,usedApt:.8,owned:.8}; // 物件の種類による上乗せ
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:null};
+const lerp=(x,p)=>{if(x<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(x<=p[i][0]){const[a,b]=p[i-1],[c,e]=p[i];return b+(e-b)*(x-a)/(c-a)}return p[p.length-1][1]};
+const BGW={ // 背景ごとの「重く見る点」と、返済のゆとりの合格ライン
+ old:{w:{safe:3,cash:2,lev:1,price:2,exit:2,stress:3,home:3},bar:1.35},
+ sales:{w:{safe:3,cash:3,lev:1,price:3,exit:3,stress:2,home:2},bar:1.3},
+ small:{w:{safe:2,cash:2,lev:1,price:2,exit:2,stress:2,home:3},bar:1.25},
+ grow:{w:{safe:2,cash:2,lev:3,price:2,exit:3,stress:2,home:2},bar:1.2},
+ tax:{w:{safe:2,cash:2,lev:1,price:3,exit:3,stress:2,home:2},bar:1.2},
+ move:{w:{safe:3,cash:3,lev:1,price:2,exit:2,stress:2,home:3},bar:1.3},
+ akiya:{w:{safe:2,cash:2,lev:1,price:3,exit:2,stress:2,home:2},bar:1.25},
+ heir:{w:{safe:3,cash:1,lev:1,price:3,exit:2,stress:3,home:2},bar:1.35}};
+function norm(f){ // 空欄を目安で埋める。埋めた項目は guess に残す
+ const g={},owned=f.type==='owned',isNew=f.type==='newUnit'||f.type==='newApt',unit=f.type==='newUnit'||f.type==='usedUnit';
+ const d={...f};const set=(k,def)=>{const n=num(f[k]);if(n===null){d[k]=def;g[k]=def}else d[k]=n};
+ for(const[k,v]of[['age',40],['income',500],['savings',500],['living',25],['otherDebt',0],['goalCF',0],['maxLoss',1],['goalRate',3],['hold',10],['retire',65],['eventIn',0],['eventCost',0],['price',0],['extra',0],['rent',0],['equity',0],['rate',3],['years',25],['vac',6],['rentDrop',.7]])set(k,v);
+ set('builtAge',isNew?0:20);if(isNew){d.builtAge=0;delete g.builtAge}
+ set('fees',owned?0:Math.round(d.price*.07));
+ set('market',+(d.rent*(isNew?.9:.95)).toFixed(2));
+ set('opex',+(d.rent*12*(unit?.25:.22)).toFixed(1));
+ set('landPct',unit?40:50);
+ set('cap',+(CAP[f.area||'metro']+CAPADD[f.type||'usedUnit']+(d.builtAge>30?.5:0)).toFixed(1));
+ d.exitPrice=num(f.exitPrice);d.hold=Math.max(1,Math.min(40,Math.round(d.hold)));d.years=Math.max(1,Math.min(50,Math.round(d.years)));
+ d.cap=Math.max(1,d.cap);d.owned=owned;d.isNew=isNew;d.unit=unit;d.guess=g;return d}
+function taxRate(inc){const ded=inc<=190?74:Math.min(195,inc<=360?inc*.3+8+9:inc<=660?inc*.2+44+9:inc*.1+110);
+ const t=inc-ded-inc*.15-58;return[[4000,45],[1800,40],[900,33],[695,23],[330,20],[195,10],[0,5]].find(b=>t>=b[0]||b[0]===0)[1]*1.021+(t>0?10:0)}
+function irr(cf){const f=r=>cf.reduce((s,c,i)=>s+c/(1+r)**i,0);let a=-.95,b=3;if(!(f(a)>0&&f(b)<0))return null;for(let i=0;i<90;i++){const m=(a+b)/2;f(m)>0?a=m:b=m}return a*100}
+function pay(L,rate,y){if(L<=0)return 0;const r=rate/1200,n=y*12;return(r?L*r/(1-(1+r)**-n):L/n)*12}
+function calc(d,sc={}){
+ const rentM=Math.min(d.rent,d.market)*(sc.rent??1),vac=Math.max(0,Math.min(100,d.vac*(sc.vacMul??1)+(sc.vac??0)))/100,rate=Math.max(0,d.rate+(sc.rate??0)),drop=d.rentDrop*(sc.drop??1)/100;
+ const cost=d.price+d.fees+d.extra,need=d.owned?d.fees+d.extra:cost,cash=Math.max(0,Math.min(d.equity,need)),loan=Math.max(0,need-cash),E=(d.owned?d.price:0)+cash;
+ const ads=pay(loan,rate,d.years),K=loan?ads/loan*100:0,tr=taxRate(d.income)/100;
+ const L=LEGAL[d.struct]||22,life=d.builtAge<=0?L:Math.max(2,Math.floor(d.builtAge>=L?L*.2:L-d.builtAge+d.builtAge*.2));
+ const bld=d.owned?d.extra:(d.price*(1-d.landPct/100)+d.extra),land=d.owned?0:d.landPct/100;
+ const noiAt=t=>rentM*12*(1-drop)**(t-1)*(1-vac)-d.opex*1.01**(t-1);
+ const T=Math.max(d.hold,d.years,35)+1,Y=[];let bal=loan,cum=0,cumT=0,acc=0;const mr=rate/1200,mp=ads/12;
+ for(let t=1;t<=T;t++){let it=0;const on=t<=d.years&&loan>0;if(on)for(let m=0;m<12;m++){const i=bal*mr;it+=i;bal=Math.max(0,bal-(mp-i))}if(t>=d.years)bal=0;
+  const noi=noiAt(t),cf=noi-(on?ads:0),dep=t<=life?bld/life:0;acc+=dep;
+  let inc=noi-it-dep-(t===1?d.fees*.5:0);if(inc<0)inc=-Math.max(0,-inc-it*land);
+  const tax=inc*tr;cum+=cf;cumT+=cf-tax;
+  const capX=d.cap+.03*t;let gross=d.exitPrice!==null&&d.exitPrice>0?d.price+(d.exitPrice-d.price)*t/d.hold:Math.max(0,noiAt(t+1))/(capX/100);if(d.owned&&!d.exitPrice)gross=Math.max(gross,d.price*(1-.01*t));gross=Math.max(0,gross)*(sc.exit??1);
+  const net=gross*.96-bal,gain=gross*.96-(cost-acc),stax=d.owned?0:Math.max(0,gain)*(t>5?.20315:.3963);
+  Y.push({t,noi,cf,it,dep,tax,bal,cum,cumT,gross,net,total:cum+net-E,totalT:cumT+net-stax-E})}
+ const y1=Y[0],h=Y[d.hold-1],flows=[-E,...Y.slice(0,d.hold).map(y=>y.cf)];flows[d.hold]+=h.net;
+ const egi=rentM*12*(1-vac),noi=y1.noi,gr=d.goalRate/100;
+ return{rentM,vac,rate,cost,need,cash,loan,E,ads,K,tr:tr*100,life,Y,h,egi,noi,cf:y1.cf,cfM:y1.cf/12,
+  adYield:d.price?d.rent*12/d.price*100:0,gross:cost?egi/cost*100:0,fcr:cost?noi/cost*100:0,roi:cost?(noi-bld/life)/cost*100:0,ccr:E?y1.cf/E*100:null,
+  dscr:loan?noi/ads:null,ltv:d.price?loan/d.price*100:0,fair:Math.max(0,noi)/(d.cap/100),be:rentM?100-(ads+d.opex)/(rentM*12)*100:0,
+  irr:E>0?irr(flows):null,npv:flows.reduce((s,c,i)=>s+c/(1+gr)**i,0),
+  tcr:d.price?(noi+y1.gross-d.price)/d.price*100:0}}
+const SCN={good:{drop:.3,vacMul:.6},base:{},bad:{rent:.9,vac:10,rate:1.5,exit:.85}};
+const scen=(d,k)=>({...SCN[k],...(k==='bad'&&d.rateType==='fixed'?{rate:0}:{})});
+function judge(d){
+ const r=calc(d),s=calc(d,scen(d,'bad')),p=BGW[d.bg]||BGW.old,ml=Math.max(1,d.maxLoss),left=d.savings-r.cash,months=d.living?left/d.living:99;
+ const ev=d.eventIn>0&&d.eventCost>0?left+r.Y[Math.min(d.eventIn,r.Y.length)-1].cumT-d.eventCost:null,ratio=d.price?(d.price+(d.owned?d.extra:0))/Math.max(1,r.fair):1;
+ const over=r.loan>0&&d.age+d.years>Math.max(75,d.retire+5);
+ const sc={
+  safe:r.dscr===null?100:lerp(r.dscr,[[.8,0],[1,30],[p.bar-.15,50],[p.bar,75],[p.bar+.4,100]]),
+  cash:r.cfM>=0?(d.goalCF>0?lerp(r.cfM/d.goalCF,[[0,50],[.5,70],[1,100]]):100):lerp(r.cfM,[[-2*ml,0],[-ml,25],[0,50]]),
+  lev:r.loan?lerp(r.fcr-r.rate,[[0,10],[.7,45],[1.5,72],[3,100]]):lerp(r.fcr,[[0,0],[d.goalRate,70],[d.goalRate+1.5,100]]),
+  price:lerp(ratio,[[1,100],[1.1,72],[1.25,40],[1.5,0]]),
+  exit:r.h.total<0?lerp(r.h.total/Math.max(1,r.E),[[-.5,0],[0,35]]):r.irr===null?50:lerp(r.irr,[[0,38],[d.goalRate,75],[d.goalRate+4,100]]),
+  stress:lerp(s.cfM,[[-3*ml,0],[-ml,55],[0,80],[2,100]]),
+  home:left<0?0:Math.max(0,lerp(months,[[0,0],[3,42],[6,72],[12,100]])-(ev!==null&&ev<0?30:0)-(over?15:0))};
+ let W=0,S=0;for(const k in sc){W+=p.w[k];S+=sc[k]*p.w[k]}const score=Math.round(S/W),stops=[];
+ if(!(d.price>0)||!(d.rent>0))stops.push('物件の価格か家賃が入っていません');
+ if(left<0)stops.push('貯金より多い頭金が必要な計画です');
+ if(r.dscr!==null&&r.dscr<1)stops.push('家賃だけではローンを返しきれません');
+ if(r.h.total<0)stops.push(`${d.hold}年後に売ると、入れたお金を取り戻せません`);
+ if(ratio>1.3&&!d.owned)stops.push('家賃から見た価値より、かなり高い買値です');
+ const bad=Object.keys(sc).filter(k=>sc[k]<45);
+ const v=stops.length||score<48?'stop':score>=70&&!bad.length&&(r.dscr===null||r.dscr>=p.bar)&&r.irr!==null&&r.irr>=d.goalRate?'go':'fix';
+ return{v,score,sc,r,s,stops,bad,left,months,ev,ratio,bar:p.bar,over,w:p.w}}
+function levers(d){ // 一つだけ変えて「適正」に届く点をさがす
+ const ok=c=>judge({...d,...c}).v==='go',out={};let i;
+ if(!d.owned)for(i=1;i<=50;i++){const p=d.price*(1-i/100);if(ok({price:p,fees:d.fees*(1-i/100)})){out.price=p;break}}
+ const need=calc(d).need;for(i=1;i<=100;i++){const e=d.equity+(need-d.equity)*i/100;if(e>d.savings)break;if(ok({equity:e})){out.equity=e;break}}
+ if(calc(d).loan>0){for(i=1;d.rate-i*.1>=2;i++)if(ok({rate:d.rate-i*.1})){out.rate=d.rate-i*.1;break}
+  for(i=d.years+1;i<=35&&d.age+i<=80;i++)if(ok({years:i})){out.years=i;break}}
+ for(i=1;i<=60;i++){const m=Math.min(d.rent,d.market)*(1+i/100);if(ok({market:m,rent:Math.max(m,d.rent)})){out.rent=m;break}}
+ if(!Object.keys(out).length&&!d.owned){const e=Math.max(d.equity,d.savings-6*d.living);for(i=1;i<=60;i++){const c={price:d.price*(1-i/100),fees:d.fees*(1-i/100),equity:e};if(ok(c)){out.combo=c;break}}}
+ return out}
+function margins(d){const f=(k,step,max)=>{let x=0;while(x<max){const c=k==='rent'?calc(d,{rent:1-x/100}):calc(d,{[k]:x});if(c.cf<0)return x;x+=step}return null};return{rent:f('rent',.5,90),rate:calc(d).loan?f('rate',.05,12):null,vac:f('vac',.5,95)}}
+
+const BG=[
+{id:'old',t:'老後の収入をつくりたい',s:'年金だけでは心もとない',who:'退職したあとも毎月入るお金がほしい',f:{age:48,income:640,savings:1500,living:27,goalCF:2,maxLoss:2,hold:20,retire:65,type:'usedUnit',struct:'rc',builtAge:22,area:'city',price:1140,rent:6.9,market:6.6,vac:6,opex:18,equity:640,rate:3,years:17}},
+{id:'sales',t:'営業をうけて迷っている',s:'「いい話」を冷静に確かめたい',who:'すすめられた話が本当に良いのか、自分で確かめたい',f:{age:33,income:560,savings:320,living:22,goalCF:0,maxLoss:1,hold:10,retire:65,type:'newUnit',struct:'rc',area:'core',price:3380,rent:10.6,market:'',vac:4,opex:23,equity:30,rate:2.7,years:40,sublease:true}},
+{id:'small',t:'小さく始めてみたい',s:'まずは一部屋、無理なく',who:'大きな借金はせず、まず一部屋から試したい',f:{age:38,income:520,savings:780,living:23,goalCF:1,maxLoss:1,hold:10,retire:65,type:'usedUnit',struct:'rc',builtAge:28,area:'metro',price:1180,rent:6.9,market:6.7,vac:6,opex:18,equity:560,rate:3.2,years:20}},
+{id:'grow',t:'毎月の手取りを増やしたい',s:'一棟もので早めに育てる',who:'給料のほかに、しっかりした収入の柱を持ちたい',f:{age:42,income:880,savings:2600,living:34,goalCF:10,maxLoss:4,hold:10,retire:65,type:'usedApt',struct:'wood',builtAge:12,area:'city',price:6800,rent:50,market:48,vac:7,opex:112,equity:2050,rate:2.9,years:27}},
+{id:'tax',t:'税金を軽くしたい',s:'年収が高く、税の負担が重い',who:'重くなった税の負担を、合法の範囲で軽くしたい',f:{age:45,income:1650,savings:2300,living:48,goalCF:0,maxLoss:5,hold:7,retire:65,type:'usedApt',struct:'wood',builtAge:27,area:'metro',price:5600,rent:31,market:29.5,vac:8,opex:74,landPct:45,equity:900,rate:3.6,years:25}},
+{id:'move',t:'家や物件を売って組み替えたい',s:'住みかえで残るお金を生かす',who:'今の家を売って身軽になり、残ったお金に働いてもらいたい',f:{age:57,income:720,savings:3100,living:28,otherDebt:88,goalCF:5,maxLoss:2,hold:15,retire:67,type:'usedUnit',struct:'rc',builtAge:18,area:'metro',price:1680,rent:10.2,market:9.9,vac:5,opex:25,equity:1800,rate:3,years:15}},
+{id:'akiya',t:'空き家や実家をどうにかしたい',s:'貸すか、売るかで迷う',who:'使っていない家を、このまま眠らせておきたくない',f:{age:54,income:600,savings:850,living:26,goalCF:3,maxLoss:1,hold:10,retire:65,type:'owned',struct:'wood',builtAge:38,area:'city',price:1700,extra:420,fees:20,rent:8.6,market:8.2,vac:8,opex:24,equity:190,rate:2.6,years:10}},
+{id:'heir',t:'家族に残したい',s:'相続やもしもの備えに',who:'自分に何かあっても、家族が困らない形で資産を残したい',f:{age:61,income:780,savings:4200,living:31,goalCF:0,maxLoss:3,hold:20,retire:68,type:'newApt',struct:'wood',area:'metro',price:8900,rent:43,market:41,vac:6,opex:92,equity:2500,rate:2.9,years:30}}];
+const BASE={bg:'old',memo:'',otherDebt:0,eventName:'子どもの進学',eventIn:'',eventCost:'',goalRate:3,fees:'',extra:'',landPct:'',cap:'',rentDrop:.7,exitPrice:'',rateType:'var',sublease:false,builtAge:''};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sg=n=>n<0?'−':'',cm=n=>n.toLocaleString('ja-JP');
+const man=x=>{const n=Math.round(Math.abs(x)),o=Math.floor(n/10000),m=n%10000,s=n&&x<0?'−':'';return s+(o?`${o}億${m?cm(m)+'万':''}円`:`${cm(n)}万円`)};
+const mon=x=>{const n=Math.round(Math.abs(x)*10)/10;return (n&&x<0?'−':'')+cm(n)+'万円'};
+const plus=x=>(x>0&&Math.round(x)?'+':'')+man(x),pct=(x,k=1)=>x===null||!isFinite(x)?'—':sg(+x.toFixed(k))+Math.abs(x).toFixed(k)+'%';
+const VN={go:'適正',fix:'条件つき',stop:'見送り'};
+const STEPS=[['why','背景'],['you','あなた'],['home','物件'],['money','お金'],['result','判断'],['story','未来'],['advice','助言']];
+const KEY='ooya-v1';let mem={};try{mem=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+let f=mem.f||{...BASE,...BG[0].f,bg:'old'},saved=mem.saved||[],checks=mem.checks||{},touched=mem.touched||{},trial={},sc='base',seen=mem.seen||0;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({f,saved,checks,touched,seen}))}catch(e){}};
+const cur=()=>({...f,...trial}),D=()=>norm(cur()),owned=()=>f.type==='owned';
+
+/* ---- 間取り図 ---- */
+const ART=['<path d="M4 4h66v66H4zM4 26h44v44M26 26V4M48 26h22M48 48h22M26 48h22"/>','<rect x="22" y="6" width="46" height="18"/><circle cx="45" cy="42" r="10"/><path d="M32 15h26M35 52q10 8 20 0"/>','<rect x="14" y="6" width="54" height="34" rx="10"/><circle cx="26" cy="23" r="3"/><circle cx="60" cy="58" r="10"/>','<path d="M6 12h62v52H6zM18 12v52M30 12v52M42 12v52M54 12v52M10 38h52M56 32l7 6-7 6"/>','<rect x="10" y="6" width="58" height="24"/><circle cx="24" cy="18" r="7"/><circle cx="43" cy="18" r="7"/><circle cx="59" cy="18" r="4"/><path d="M10 42h58M10 48h58"/>','<path d="M8 66V10M8 66h56M8 10a56 56 0 0 1 56 56"/>','<path d="M6 8h62v56H6zM6 36h62M16 8v28M26 8v28M36 8v28M46 8v28M56 8v28M12 36l50 28"/>','<rect x="10" y="10" width="26" height="54"/><rect x="40" y="10" width="26" height="54"/><path d="M10 26h26M40 26h26"/><rect x="15" y="13" width="16" height="9"/><rect x="45" y="13" width="16" height="9"/>'];
+const drawPlan=()=>{$('#plan').innerHTML=BG.map((b,i)=>`<button class="room" data-bg="${b.id}" aria-pressed="${f.bg===b.id}"><svg viewBox="0 0 74 74" aria-hidden="true">${ART[i]}</svg><b>${b.t}</b><span>${b.s}</span></button>`).join('')};
+$('#plan').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;const g=BG.find(x=>x.id===b.dataset.bg),mine=Object.fromEntries(Object.keys(touched).map(k=>[k,f[k]]));
+ f={...BASE,...g.f,...mine,bg:g.id,memo:f.memo};trial={};keep();drawPlan();forms()};
+$('#memo').value=f.memo||'';$('#memo').oninput=e=>{f.memo=e.target.value;keep()};
+
+/* ---- 入力欄 ---- */
+const sel=(k,l,h,o,w)=>({k,l,h,o,w}),nf=(k,l,u,h,w)=>({k,l,u,h,w});
+const FORMS={you:[nf('age','年齢','歳'),nf('income','年収（税金が引かれる前）','万円'),nf('savings','いまの貯金','万円','すぐに使えるお金だけ。投資信託などは入れません。'),nf('living','ひと月の生活費','万円','住宅ローンや家賃もふくめます。'),
+ nf('goalCF','毎月ほしい手残り','万円','経費とローンを払ったあとに残ってほしい額。こだわらなければ 0。'),nf('maxLoss','毎月、持ち出しても平気な額','万円','空室などで赤字になった月に、給料から出せる上限です。'),
+ nf('goalRate','最低でもほしい利回り','%','貯金や他の投資とくらべて「これより下ならやらない」という線。迷ったら 3%。'),nf('hold','何年くらい持つつもりですか','年','売って区切りをつける時期の目安です。'),
+ nf('retire','仕事をやめる予定の年齢','歳'),sel('eventName','これからの大きな出費',' ',[['子どもの進学','子どもの進学'],['マイホーム','マイホーム'],['家の修理','家の修理'],['親の介護','親の介護'],['独立・開業','独立・開業'],['車の買いかえ','車の買いかえ']]),nf('eventIn','それは何年後','年後','予定がなければ空欄。'),nf('eventCost','いくら必要ですか','万円')],
+home:()=>[sel('type','どんな物件ですか','',[['newUnit','新築マンションの一部屋'],['usedUnit','中古マンションの一部屋'],['newApt','新築アパート・マンション一棟'],['usedApt','中古アパート・マンション一棟'],['owned','持っている家・空き家を貸す']],1),
+ sel('area','場所','',[['core','東京の中心部'],['metro','大都市とその周り'],['city','地方の大きな市'],['local','それ以外の地域']]),sel('struct','建物のつくり','',[['wood','木造'],['steel','鉄骨'],['rc','鉄筋コンクリート']]),
+ ...(['newUnit','newApt'].includes(f.type)?[]:[nf('builtAge','築年数','年')]),
+ nf('price',owned()?'もし売ったら、手元に残る額':'物件の値段','万円',owned()?'自分の家でも、この金額を投資しているのと同じと考えます。':'消費税もふくむ合計。'),
+ ...(owned()?[]:[nf('fees','買うときの諸費用','万円','手数料・登記・税金など。空欄なら値段の7%。')]),
+ nf('extra',owned()?'貸すための工事費':'はじめのリフォーム費','万円','なければ空欄。'),
+ nf('rent',owned()?'ひと月の予想家賃':'資料に書かれた家賃（ひと月）','万円','一棟なら全部屋の合計。'),
+ nf('market','自分で調べた相場の家賃（ひと月）','万円','近くの、広さと古さが似た部屋の募集家賃。空欄なら資料より5〜10%低く見ます。'),
+ nf('vac','空室の割合','%','1年のうち空いている割合。6%なら、1部屋で約3週間。'),nf('opex','1年の経費','万円','管理費・修繕積立金・固定資産税・管理会社への手数料・保険など。空欄なら家賃の22〜25%。'),
+ {k:'sublease',c:'家賃保証（サブリース）がついている'}],
+homex:()=>[nf('rentDrop','家賃が下がるペース','%／年','古くなるにつれて下がる分。'),nf('landPct','値段のうち土地の割合','%','税金の計算に使います。'),nf('cap','この地域で投資家が求める利回り','%','家賃から物件の価値を逆算するときに使います。'),nf('exitPrice','持ち終える年に売れそうな値段','万円','空欄なら、そのときの家賃から計算します。')],
+money:()=>[nf('equity','自分で出すお金（頭金＋諸費用）','万円','残りをローンで借りる計算です。'),nf('rate','ローンの金利','%','投資用ローンは住宅ローンより高めです。2026年12月の公表例では、銀行で2.9〜4.9%ほど。'),nf('years','返す期間','年'),sel('rateType','金利のタイプ','',[['var','変動（途中で変わる）'],['fixed','固定（ずっと同じ）']]),nf('otherDebt','ほかのローンの返済（1年分）','万円','住宅ローンや車のローンなど。')]};
+const PH=k=>{const d=norm(f);return d.guess[k]!==undefined&&!['age','income','savings'].includes(k)?`目安 ${cm(d.guess[k])}`:''};
+const field=x=>x.c?`<div class="f"><label class="chk"><input type="checkbox" data-k="${x.k}" id="i-${x.k}" ${f[x.k]?'checked':''}>${x.c}</label></div>`:
+ `<div class="f${x.w?' wide':''}"><label for="i-${x.k}">${x.l}</label>${x.h?.trim()?`<div class="h">${x.h}</div>`:''}<div class="w">${x.o?`<select id="i-${x.k}" data-k="${x.k}">${x.o.map(o=>`<option value="${o[0]}" ${f[x.k]===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="i-${x.k}" data-k="${x.k}" inputmode="decimal" autocomplete="off" value="${esc(f[x.k])}" placeholder="${['fees','market','opex','landPct','cap','rentDrop','vac'].includes(x.k)?PH(x.k):x.k==='exitPrice'?'空欄で自動計算':''}"><span class="nw">${x.u}</span>`}</div></div>`;
+function forms(){for(const k in FORMS){const l=FORMS[k];$('#f-'+k).innerHTML=(typeof l==='function'?l():l).map(field).join('')}watch()}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;f[k]=e.target.type==='checkbox'?e.target.checked:e.target.type==='text'||e.target.inputMode==='decimal'?e.target.value.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)):e.target.value;touched[k]=1;trial={};keep();
+ if(k==='type'){const s=BG.find(b=>b.f.type===f.type);if(s&&!touched.struct)f.struct=s.f.struct;forms();$('#i-type').focus()}else{if(k==='price'||k==='rent')for(const q of['fees','market','opex']){const i=$('#i-'+q);if(i)i.placeholder=PH(q)}watch()}});
+/* ---- 入力ミスの見張り ---- */
+function watch(){const d=norm(f),w={you:[],home:[],money:[]},r=calc(d);
+ for(const k of['age','income','savings','living','price','rent','equity','rate','years'])if(f[k]!==''&&f[k]!=null&&num(f[k])===null)w[FORMS.you.some(x=>x.k===k)?'you':['price','rent'].includes(k)?'home':'money'].push('数字として読めない欄があります。半角の数字で入れてください。');
+ if(d.living>d.income/12)w.you.push('生活費が、年収を12で割った額より多くなっています。単位は「万円」です。');
+ if(d.eventIn>0&&!d.eventCost)w.you.push('大きな出費の金額が空欄です。入れると、その年にお金が足りるか確かめます。');
+ if(d.price>0&&d.price<50)w.home.push(`値段が${man(d.price)}になっています。単位は「万円」です。`);
+ if(d.price&&d.rent*12/d.price>.2)w.home.push('家賃が値段にくらべて高すぎます。年額ではなく「ひと月」の家賃か確かめてください。');
+ if(d.price&&d.rent>0&&d.rent*12/d.price<.015)w.home.push('家賃が値段にくらべて低すぎます。けた違いがないか確かめてください。');
+ if(num(f.vac)===0)w.home.push('空室0%は、家賃保証があっても続きません。少なくとも5%は見ておきましょう。');
+ if(num(f.market)===null)w.home.push(`相場の家賃が空欄なので、資料より低い ${mon(d.market)} で計算します。`);
+ if(d.builtAge>=45||(!d.isNew&&d.builtAge>=46))w.home.push('古い耐震基準の建物かもしれません。1981年6月より前の建築確認かどうかを、書類で確かめてください。');
+ if(d.equity>d.savings)w.money.push(`頭金が貯金（${man(d.savings)}）を超えています。`);else if(d.savings-r.cash<d.living*6)w.money.push(`買ったあとの貯金は${man(d.savings-r.cash)}。生活費の6か月分（${man(d.living*6)}）は残したいところです。`);
+ if(d.age+d.years>75&&r.loan>0)w.money.push(`返し終わるのは${d.age+d.years}歳です。仕事をやめたあとも返済が続きます。`);
+ if(r.loan>0&&d.rate<1.5)w.money.push('投資用としては、とても低い金利です。住宅ローンの金利ではありませんか。人に貸す目的で住宅ローンを使うのは契約違反です。');
+ if(r.loan>0&&d.years>50-d.builtAge*.5&&d.struct==='wood')w.money.push('建物の古さにくらべて返済期間が長めです。この条件で借りられるか、銀行に確かめてください。');
+ for(const k in w)$('#g-'+k).innerHTML=w[k].length?`<div class="note" role="status"><b>ちょっと確認</b><ul>${[...new Set(w[k])].map(t=>`<li>${t}</li>`).join('')}</ul></div>`:'';
+ $('#loan').innerHTML=`<div class="scroll"><table><tbody><tr><td>${d.owned?'これから必要なお金（工事費など）':'ぜんぶでかかるお金（値段＋諸費用＋リフォーム）'}</td><td>${man(r.need)}</td></tr><tr><td>自分で出すお金</td><td>${man(r.cash)}</td></tr><tr><td><b>ローンで借りるお金</b></td><td><b>${man(r.loan)}</b></td></tr><tr><td>毎月の返済</td><td>${mon(r.ads/12)}</td></tr></tbody></table></div>`}
+
+/* ---- 判断 ---- */
+const NAME={safe:'返済のゆとり',cash:'毎月の手残り',lev:'借りてまで買う意味',price:'買値は高すぎないか',exit:'最後に得をするか',stress:'悪くなったときの耐久力',home:'あなたの家計の体力'};
+const TERM={safe:'安全率（DSCR）＝ 手取り家賃 ÷ 1年の返済。1なら、家賃が全部返済に消えます。',cash:'キャッシュフロー＝ 家賃 − 空室 − 経費 − 返済。税金を引く前の額です。',lev:'純利回り（NOI利回り）＝ 手取り家賃 ÷ 総額。これがローンの金利より高いほど、借りる意味があります。',price:'収益還元法。手取り家賃を、その地域で求められる利回りで割ると、家賃から見た値段が出ます。',exit:'内部収益率（IRR）。途中の手残りと最後の売却をまとめて、年何%で増えたかを表します。ほしい利回りを上回れば正味現在価値（NPV）もプラスです。',stress:'家賃1割減・空室10ポイント増に加え、変動金利なら金利1.5ポイント上昇が、同時に起きた場合の手残りです。',home:'頭金を出したあとの貯金が、生活費の何か月分あるか。'};
+function explain(k,d,j){const r=j.r;return{
+ safe:r.dscr===null?['借入なし','ローンがないので、返済に追われる心配はありません。']:[r.dscr.toFixed(2)+'倍',r.dscr<1?'家賃の手取りより返済のほうが多く、持っているだけでお金が減ります。':r.dscr<j.bar?`あなたの背景なら${j.bar}倍はほしいところ。空室や修理が重なると苦しくなります。`:`目安の${j.bar}倍を上回り、多少の空室なら返済を続けられます。`],
+ cash:['月 '+mon(r.cfM),r.cfM<0?`毎月${mon(-r.cfM)}を、給料や貯金から足し続けることになります。`:d.goalCF>r.cfM?`黒字ですが、希望の月${mon(d.goalCF)}には${mon(d.goalCF-r.cfM)}届きません。`:d.goalCF?'希望の手残りに届いています。':'毎月、手元にお金が残ります。'],
+ lev:[pct(r.fcr),r.loan?(r.fcr<r.rate?`物件の実力（年${pct(r.fcr)}）がローンの金利（${pct(r.rate)}）に負けています。借りるほど不利です。`:r.fcr-r.rate<1.5?`物件の実力は金利より${(r.fcr-r.rate).toFixed(1)}ポイント上。差がうすく、金利が上がると逆転しかねません。`:`物件の実力が金利を${(r.fcr-r.rate).toFixed(1)}ポイント上回っています。`):`借入なしで、年${pct(r.fcr)}の実力です。ほしい利回り${pct(d.goalRate)}とくらべてください。`],
+ price:[man(r.fair),d.owned?(j.ratio>1.1?`貸したときの価値より、売った手取りと工事費の合計（${man(d.price+d.extra)}）のほうが高い状態です。売る選択も比べてください。`:'貸したときの価値が、売るときの手取りと工事費に見合っています。'):j.ratio>1.05?`家賃から見た価値より${man(d.price-r.fair)}高い買値です。`:'家賃から見た価値と、買値がつり合っています。'],
+ exit:[plus(r.h.total),`${d.hold}年後に売ったときの通算です。`+(r.h.total<0?'入れたお金が戻りません。':r.irr!==null&&r.irr<d.goalRate?`年にならすと${pct(r.irr)}で、ほしい利回り${pct(d.goalRate)}に届きません。`:`年にならすと${pct(r.irr)}。ほしい利回り${pct(d.goalRate)}を満たします。`)],
+ stress:['月 '+mon(j.s.cfM),j.s.cfM>=0?'悪いことが重なっても、手残りは赤字になりません。':-j.s.cfM<=d.maxLoss?`赤字になりますが、平気と答えた月${mon(d.maxLoss)}の範囲です。`:`平気と答えた月${mon(d.maxLoss)}を超える持ち出しになります。`],
+ home:[j.left<0?'不足':Math.floor(j.months)+'か月分',j.left<0?`貯金が${man(-j.left)}足りません。`:(j.months<6?'急な修理や空室にそなえるには心細い額です。':'急な出費にそなえるお金が残ります。')+(j.ev!==null&&j.ev<0?`ただし${d.eventIn}年後の「${esc(d.eventName)}」で${man(-j.ev)}足りなくなる計算です（これからの貯金は除く）。`:'')+(j.over?`返し終わる年齢が${d.age+d.years}歳と高めです。`:'')]}[k]}
+const stat=s=>s>=70?['go','良い']:s>=45?['fix','注意']:['stop','危ない'];
+const lead=(d,j)=>{const b=BG.find(x=>x.id===d.bg)||BG[0];return j.v==='go'?`「${b.t}」という目的に合い、数字の面でも無理のない計画です。`:j.v==='fix'?`「${b.t}」という目的に近づけますが、このままでは足りない点があります。条件を直せば検討できます。`:d.owned?'今の条件では、貸すより売るほうが向いているかもしれません。':`今の条件では、「${b.t}」という目的から遠ざかるおそれがあります。`};
+const unsure=d=>{const a=[];if(d.guess.market!==undefined)a.push('相場の家賃');if(d.guess.fees!==undefined&&!d.owned)a.push('諸費用');if(d.guess.opex!==undefined)a.push('1年の経費');if(d.guess.vac!==undefined)a.push('空室の割合');return a};
+function verdict(){const d=D(),j=judge(d),r=j.r,u=unsure(d),rent=d.rent*12,eff=r.egi,cut=Math.max(0,rent-eff),cf=r.cf;
+ const parts=[['空室・値下がり',cut,'var(--line)'],['経費',d.opex,'var(--water)'],['ローン返済',r.ads,'var(--floor)'],['手残り',Math.max(0,cf),'var(--tatami)']],tot=Math.max(1,parts.reduce((s,p)=>s+p[1],0));
+ $('#verdict').innerHTML=`<div class="ver ${j.v}"><div class="stamp"><span>${VN[j.v]}</span><small>${j.score}点</small></div><div><h2>${lead(d,j)}</h2></div></div><div>${!Object.keys(touched).length?'<p class="eg">見本の数字のままの結果です。「あなた」「物件」「お金」の欄を書きかえると、あなたの結果になります。</p>':''}${j.stops.length?`<ul style="padding-left:1.2em;margin:.6em 0">${j.stops.map(s=>`<li>${s}</li>`).join('')}</ul>`:''}${u.length?`<p class="sm"><b>まだ仮の判定です。</b>${u.join('・')}は目安の数字で計算しています。</p>`:''}</div>
+ <div class="blk"><h3>資料の家賃、月${mon(d.rent)}のゆくえ</h3><div class="flow" role="img" aria-label="家賃の内訳">${parts.map(p=>p[1]>0?`<i style="width:${p[1]/tot*100}%;background:${p[2]}"></i>`:'').join('')}</div>
+ <div class="key">${parts.slice(0,3).map(p=>`<div><i style="background:${p[2]}"></i><span>${p[0]}</span><b>${mon(p[1]/12)}</b></div>`).join('')}<div><i style="background:${cf<0?'var(--stop)':'var(--tatami)'}"></i><span>${cf<0?'足りない分':'手残り'}</span><b>${mon(cf/12)}</b></div></div></div>`;return{d,j}}
+function tryPanel(){const b=norm(f),R={price:[b.price*.5,b.price*1.2,Math.max(1,Math.round(b.price/200))],market:[b.market*.6,b.market*1.2,b.market>20?.5:.1],equity:[0,Math.max(b.savings,b.equity,1),10],rate:[.5,7,.1]},L={price:b.owned?'売ったら残る額':'値段',market:'相場の家賃（月）',equity:'自分で出すお金',rate:'金利'},F={price:man,market:mon,equity:man,rate:x=>pct(x)};
+ $('#try').innerHTML=`<div class="try"><h3>条件を動かして、ためしてみる</h3><p class="sm">つまみを動かすと、判定・未来・助言がすべて変わります。入力した数字は消えません。</p><div class="g">${Object.keys(R).map(k=>`<div><label for="t-${k}"><span>${L[k]}</span><output id="o-${k}">${F[k](b[k])}</output></label><input type="range" id="t-${k}" min="${R[k][0]}" max="${R[k][1]}" step="${R[k][2]}"></div>`).join('')}</div><div class="mini" id="mini" aria-live="polite"></div><p class="row" style="margin-bottom:0"><button class="btn b" id="t-reset">元の数字に戻す</button><button class="btn" id="t-save">くらべる表に残す</button></p></div>`;
+ const d0=D();for(const k in R){const i=$('#t-'+k);i.value=d0[k];$('#o-'+k).textContent=F[k](d0[k]);i.oninput=()=>{trial[k]=+i.value;if(k==='market')trial.rent=Math.max(b.rent,+i.value);$('#o-'+k).textContent=F[k](+i.value);const x=verdict();detail(x);mini(x)}}
+ const mini=({d,j})=>{$('#mini').innerHTML=`${VN[j.v]}（${j.score}点） ／ 手残り <span class="nw">月${mon(j.r.cfM)}</span> ／ ${d.hold}年の通算 <span class="nw">${plus(j.r.h.total)}</span>`};mini({d:d0,j:judge(d0)});
+ $('#t-reset').onclick=()=>{trial={};result()};$('#t-save').onclick=()=>{const d=D(),j=judge(d);saved=[...saved,{n:'案'+((saved.at(-1)?.i||0)+1),i:(saved.at(-1)?.i||0)+1,v:j.v,s:j.score,p:d.price,e:j.r.cash,c:j.r.cfM,t:j.r.h.total}].slice(-5);keep();detail({d,j});$('#cmp').scrollIntoView({block:'center'})}}
+function detail({d,j}){const r=j.r,T=[['広告の利回り','家賃 ÷ 値段。空室も経費も入っていません',pct(r.adYield)],['粗利回り','空室を引いた収入 ÷ 総額',pct(r.gross)],['純利回り（NOI利回り）','経費も引いた収入 ÷ 総額',pct(r.fcr)],['投下資本収益率','建物の古くなる分（減価償却）も引いた利回り',pct(r.roi)],['自己資金利回り（CCR）','1年の手残り ÷ 自分で出したお金',pct(r.ccr)],['総合収益率（1年目）','家賃の利回り＋1年間の値上がり・値下がり',pct(r.tcr)],['ローン定数（K%）','1年の返済 ÷ 借りた額。元金の返済もふくむ',r.loan?pct(r.K):'—'],['借入割合（LTV）','借りた額 ÷ 値段',pct(r.ltv,0)],['安全率（DSCR）','経費を引いた収入 ÷ 1年の返済',r.dscr===null?'—':r.dscr.toFixed(2)+'倍'],['内部収益率（IRR）','売却まで入れて、年何%で増えたか',r.irr===null?'計算できません':pct(r.irr)],[`正味現在価値（NPV）`,`ほしい利回り${pct(d.goalRate)}で割り引いた損得。0以上なら合格`,plus(r.npv)],['赤字になる空室の割合','これを超えると持ち出しになります',r.be>0?pct(r.be,0):'いまも赤字'],['税金を引いた後の通算（概算）',d.owned?'売るときの税金はふくみません':'所得税・住民税・売却の税金をざっくり計算',plus(r.h.totalT)]];
+ const yrs=[...new Set([1,3,5,10,15,20,d.hold])].filter(t=>t<=Math.max(10,d.hold)).sort((a,b)=>a-b);
+ $('#detail').innerHTML=`<div class="blk"><h2>判断の理由は、この7つ</h2><p class="sub">背景に合わせて、${Object.entries(j.w).filter(x=>x[1]===3).map(x=>`「${x[0]==='price'&&d.owned?'貸す価値と、売る価値':NAME[x[0]]}」`).join('')}を重く見ています。</p>${Object.keys(NAME).map(k=>{const[a,b]=explain(k,d,j),[c,n]=stat(j.sc[k]),nm=k==='price'&&d.owned?'貸す価値と、売る価値':NAME[k];return`<div class="ck ${c}"><h3>${nm}<span class="tag">${n}</span></h3><div class="val">${a}</div><div class="bar" role="img" aria-label="${Math.round(j.sc[k])}点"><i style="width:${j.sc[k]}%"></i></div><p>${b}</p><p class="sm sub">${TERM[k]}</p></div>`}).join('')}</div>
+ <div class="blk"><details><summary>くわしい数字を見る（利回り・IRRなど）</summary><table class="why"><tbody>${T.map(t=>`<tr><td><b>${t[0]}</b></td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join('')}</tbody></table></details>
+ <details><summary>年ごとの動き</summary><div class="scroll"><table><thead><tr><th>年</th><th>手残り</th><th>ローン残り</th><th>売れる値段</th><th>通算</th></tr></thead><tbody>${yrs.map(t=>{const y=r.Y[t-1];return`<tr><td>${t}年目</td><td>${man(y.cf)}</td><td>${man(y.bal)}</td><td>${man(y.gross)}</td><td>${plus(y.total)}</td></tr>`}).join('')}</tbody></table></div><p class="sm sub">「通算」は、その年に売った場合の損得（税金を引く前）。売る手数料は4%、経費は毎年1%ずつ増えると見ています。</p></details>
+ <details><summary>点数のつけ方</summary><p>7つをそれぞれ100点満点で採点し、背景ごとの重みで平均します。70点以上で、45点を下回る項目がなく、返済のゆとりが${j.bar}倍以上、年にならした利回り（IRR）がほしい利回り以上なら「適正」。総額を回収できない、家賃で返しきれない、頭金が貯金を超える、買値が家賃から見た価値を3割超上回る、のどれかに当てはまるか、48点未満なら「見送り」。その間が「条件つき」です。</p><p class="sm sub">決まった計算ルールで判断しています。文章を作るAIサービスには接続していません。</p></details></div>
+ ${saved.length?`<div class="blk" id="cmp"><h3>くらべる表</h3><div class="scroll"><table><thead><tr><th></th><th>判定</th><th>値段</th><th>自分のお金</th><th>月の手残り</th><th>通算</th></tr></thead><tbody>${saved.map(s=>`<tr><td>${s.n}</td><td>${VN[s.v]} ${s.s}点</td><td>${man(s.p)}</td><td>${man(s.e)}</td><td>${mon(s.c)}</td><td>${plus(s.t)}</td></tr>`).join('')}</tbody></table></div><p><button class="btn b" id="cl">表を空にする</button></p></div>`:''}
+ <p class="row blk"><button class="btn b" data-go="money">入力を直す</button><button class="btn" data-go="story">次へ：あなたの未来</button></p>`;
+ if($('#cl'))$('#cl').onclick=()=>{saved=[];keep();detail({d,j})}}
+function result(){const x=verdict();tryPanel();detail(x)}
+
+/* ---- 未来ストーリー ---- */
+const SN={good:['順調なら','家賃がほとんど下がらず、空室も少なめの未来です。'],base:['ふつうなら','入力した数字どおりに進んだ未来です。'],bad:['きびしければ','家賃が1割下がり、空室が10ポイント増え、売値が15%下がった未来です。']};
+function story(){const d=D(),r=calc(d,scen(d,sc)),b=BG.find(x=>x.id===d.bg)||BG[0],A=t=>d.age+t,Y=t=>r.Y[t-1],left=d.savings-r.cash,N=d.hold,c=[];
+ $('#seg').innerHTML=Object.keys(SN).map(k=>`<button data-s="${k}" aria-pressed="${k===sc}">${SN[k][0]}</button>`).join('');$('#seg-n').textContent=SN[sc][1]+(sc==='bad'&&d.rateType!=='fixed'&&r.loan?'金利も1.5ポイント上がります。':'');
+ const h=Y(N),win=h.total>=0;
+ $('#st-h').innerHTML=`${A(N)}歳のあなたは、${win?`<span class="nw">${man(h.total)}</span>多く持っています`:`<span class="nw">${man(-h.total)}</span>を失っています`}`;
+ $('#st-s').textContent=`${N}年間の手残りと、売って残るお金を合わせ、最初に${d.owned?'投じた価値（家の価値もふくむ）':'出したお金'}を引いた額です。税金は引く前です。${Object.keys(trial).length?'「ためしてみる」で動かした条件で表示しています。':''}`;
+ c.push([0,d.owned?'眠っていた家に、灯りがつく':'契約書に名前を書く日',`${b.who}。そんな思いから、${d.owned?`持っている家を${man(d.extra+d.fees)}かけて整え、貸すことにしました。`:`${man(d.price)}の物件を選びました。`}${r.loan?`出したお金は${man(r.cash)}、借りたお金は${man(r.loan)}。`:`ローンは使わず、${man(r.cash)}を自分で出しました。`}`,left<0?`貯金は${man(-left)}足りず、この時点で計画は止まります。`:`手元に残る貯金は${man(left)}。`]);
+ const y1=Y(1);c.push([1,y1.cf>=0?'通帳に、家賃が残りはじめる':'家賃は入る。でも残らない',y1.cf>=0?`家賃が入り、経費${r.loan?'と返済':''}を払っても、月に${mon(y1.cf/12)}が残ります。${y1.cf/12<1?'うれしい反面、エアコンが一台壊れれば消えてしまう額です。':'すぐに使わず、修理のために取っておくと、あとが楽になります。'}`:`家賃が入っても、月に${mon(-y1.cf/12)}足りません。${-y1.cf/12<=d.maxLoss?'覚悟していた範囲ですが、一年つづくと重みがちがいます。':'覚悟していた額を超え、家計のやりくりが始まります。'}`,`1年の手残り ${man(y1.cf)}`]);
+ const m=Math.min(6,Math.max(2,Math.round(N/2)));if(m<N){const y=Y(m),lo=d.unit||d.owned?r.rentM*2+10:r.rentM*.5+35;c.push([m,'入居者が入れかわり、修理も重なる',`退去のあとの空き期間と、給湯器などの交換で、${man(lo)}ほどの出費が重なったとします。${y.cum>=lo?`それまでにたまった${man(y.cum)}から払えました。`:y.cum>0?`たまっていたのは${man(y.cum)}。足りない${man(lo-y.cum)}は、貯金から出します。`:`物件からのたくわえはなく、全額を貯金から出します。`}`,`貸せる家賃は、はじめの${Math.round(y.noi>0?(1-d.rentDrop*(SCN[sc].drop??1)/100)**(m-1)*100:100)}%ほどに`])}
+ if(d.eventIn>0&&d.eventCost>0&&d.eventIn<=35){const e=left+Y(d.eventIn).cumT;c.push([d.eventIn,`「${esc(d.eventName)}」の年がくる`,e>=d.eventCost?`必要な${man(d.eventCost)}は、残しておいた貯金と物件のお金（合わせて${man(e)}）で用意できます。投資が、家族の予定のじゃまをしませんでした。`:`必要なのは${man(d.eventCost)}。残しておいた貯金と物件のお金は${man(Math.max(0,e))}で、${man(d.eventCost-Math.max(0,e))}足りません。不動産はすぐに売れないので、別の準備が要ります。`,'これから新しくためる貯金は、ふくめていません'])}
+ const rt=d.retire-d.age;if(rt>0&&rt<=35&&rt!==N){const y=Y(rt);c.push([rt,'仕事をやめる日',`${rt>N?'もし売らずに持っていれば、':''}${y.bal>1?`ローンはまだ${man(y.bal)}残っています。給料がなくなっても返済は続きます。`:'ローンは残っていません。'}${y.cf>=0?`物件からは月に${mon(y.cf/12)}が入ります。`:`しかも物件は、月に${mon(-y.cf/12)}の持ち出しです。`}`,d.goalCF?(y.cf/12>=d.goalCF?`希望の月${mon(d.goalCF)}に届いています`:`希望は月${mon(d.goalCF)}でした`):''])}
+ c.push([N,win?'売って、ひと区切りつける':h.net<0?'売りたくても、売れない':'売って、損がはっきりする',`物件は${man(h.gross)}ほどで売れそうです。${r.loan?`${h.bal>=1?`残ったローンは${man(h.bal)}。`:'ローンは返し終わっています。'}`:''}手数料と返済をすませると、${h.net>=0?`手元に${man(h.net)}が残ります。`:`${man(-h.net)}足りず、そのお金を用意しないと手放せません。`}${win?(d.bg==='heir'?'家族には、分けやすい現金の形で残せます。':'次の物件に進むことも、ここでやめることも選べます。'):d.owned?'家賃は入りましたが、工事費と値下がりの分を取り戻せませんでした。':'「買うとき」に決まっていた差が、「売るとき」に表に出ました。'}`,`通算 ${plus(h.total)}（税金を引いた後の概算 ${plus(h.totalT)}）`]);
+ if(r.loan&&d.years!==N&&d.years<=45){const y=r.Y[Math.min(r.Y.length,d.years+1)-1];c.push([d.years,d.years>N?'売らずに持ち続けたなら':'ローンを返し終える',`${A(d.years)}歳で返済が終わり、次の年からは月に${mon(y.noi/12)}が残るようになります。${A(d.years)>75?'ただ、ずいぶん先の話です。建物も同じだけ年をとっています。':'建物の修理費を別にためておくと安心です。'}`,''])}
+ c.sort((a,b)=>a[0]-b[0]);$('#tl').innerHTML=c.map(x=>`<li><div class="yr">${x[0]?x[0]+'年後':'いま'}<small>${A(x[0])}歳</small></div><div><h3>${x[1]}</h3><p>${x[2]}</p>${x[3]?`<p class="num">${x[3]}</p>`:''}</div></li>`).join('');
+ const bank=r.E*(1.005**N-1);$('#end').innerHTML=`<h3>もし、${d.owned?'貸さずに今すぐ売った':'この物件を買わなかった'}ら</h3><p>同じ${man(r.E)}を年0.5%の預金に置いたとすると、${N}年後に増えるのは${man(bank)}です。${h.totalT>bank?`投資した未来は、税金を引いた後でこれを${man(h.totalT-bank)}上回ります。その差が、空室や値下がりのリスクを引き受けるごほうびです。見合うと感じるかが、あなたの判断です。`:`投資した未来は、税金を引いた後でこれを${man(bank-h.totalT)}下回ります。${d.owned?'今すぐ売るほうが、':'買わないほうが、'}お金の面では有利な計算です。`}</p>`;
+ draw(d,r)}
+$('#seg').onclick=e=>{const b=e.target.closest('[data-s]');if(b){sc=b.dataset.s;story()}};
+let last=null;function draw(d,r){if(d)last=[d,r];if(!last)return;[d,r]=last;const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const n=Math.min(40,Math.max(d.hold+2,r.loan?d.years:0,10)),P=[[0,d.price,r.loan],...r.Y.slice(0,n).map(y=>[y.t,y.gross,y.bal])],mx=Math.max(...P.map(p=>Math.max(p[1],p[2])))*1.12||1,l=8,R=W-14,tp=22,bt=H-30,x=t=>l+(R-l)*t/n,y=v=>bt-(bt-tp)*v/mx,ln=i=>P.map((p,k)=>(k?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[i]).toFixed(1)).join(''),hy=P[d.hold],step=n>24?10:5;
+ const fit=(t,w)=>Math.min(R-w,Math.max(l,t)),a1=P[Math.round(n*.16)],pl=y(a1[1]),ll=r.loan?y(a1[2]):0,near=r.loan&&Math.abs(pl-ll)<34,up=pl<=ll||!r.loan;
+ s.innerHTML=`<path d="${ln(1)}L${x(n)} ${bt}L${l} ${bt}Z" fill="var(--tatami)"/>${r.loan?`<path d="${ln(2)}L${x(n)} ${bt}L${l} ${bt}Z" fill="var(--floor)" opacity=".88"/><path d="${ln(2)}" fill="none" stroke="var(--red)" stroke-width="3"/>`:''}<path d="${ln(1)}" fill="none" stroke="var(--wall)" stroke-width="4"/><path d="M${l} ${bt}H${R}" stroke="var(--wall)" stroke-width="3"/>
+ ${Array.from({length:Math.floor(n/step)+1},(_,i)=>i*step).map(t=>`<text x="${fit(x(t)-(t?14:0),30)}" y="${H-9}">${t?t+'年':'いま'}</text>`).join('')}
+ <path d="M${x(d.hold)} ${tp-4}V${bt}" stroke="var(--wall)" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="${x(d.hold)}" cy="${y(hy[1])}" r="6" fill="var(--wall)"/>${r.loan?`<circle cx="${x(d.hold)}" cy="${y(hy[2])}" r="6" fill="var(--red)"/>`:''}<text x="${fit(x(d.hold)-34,70)}" y="13" font-weight="700">売る年（${d.hold}年）</text>
+ <text x="${x(a1[0])}" y="${up?Math.max(tp+12,Math.min(pl,r.loan?ll:pl)-9):pl+22}" font-weight="700">売れる値段</text>${r.loan?`<text x="${x(a1[0])}" y="${up?ll+22:Math.max(tp+12,ll-9)}" font-weight="700" style="fill:var(--red)">ローンの残り</text>`:''}`;
+ $('#chart-n').textContent=r.loan?(hy[2]<1?`売る年には、ローンは返し終わっています。売れる値段は${man(hy[1])}ほどです。`:hy[1]*.96>=hy[2]?`売る年には、売れる値段${man(hy[1])}がローンの残り${man(hy[2])}を上回っています。`:`売る年になっても、ローンの残り${man(hy[2])}が売れる値段${man(hy[1])}の手取りを上回っています。`)+(hy[0]&&!d.owned&&P[1][1]<d.price*.93?'最初の年の大きな落ち込みは、買値が家賃から見た価値より高いためです。':''):`ローンがないので、売れる値段${man(hy[1])}がほぼ手元に残ります。`}
+const ro=new ResizeObserver(()=>draw());ro.observe($('#chart'));
+
+/* ---- 助言 ---- */
+const WORDS=[[/節税|税金/,'節税を理由にする前に','戻る税金より、物件で失うお金が多ければ意味がありません。税引き後の通算がプラスかを先に見てください。なお、赤字のうち土地を買うための利息にあたる分は、給料の所得から差し引けません。'],[/営業|勧誘|電話|すすめ|勧め|今だけ|今月中|急/,'急がされているときこそ、持ち帰る','「今日中に」「ほかにも買いたい人がいる」は、あなたの都合ではありません。資料を持ち帰り、ここで計算してから返事をしましょう。断ったあとの再勧誘は、法律で禁じられています。'],[/サブリース|家賃保証|一括借上|借り上げ/,'家賃保証は、ずっと同じ額ではない','保証の家賃は見直しで下がることがあり、会社の側から解約されることもあります。見直しの時期と、下がったあとの家賃で計算し直してください。'],[/頭金なし|自己資金.?(ゼロ|０|0)|フルローン|オーバーローン|お金がない/,'「頭金なし」は、借金が多いという意味','最初の負担が軽いぶん、返済が重く、売るときにローンが残りやすくなります。年収や貯金の書類を書きかえる提案には、絶対に応じないでください。'],[/子ども|子供|学費|教育|進学/,'学費は、物件のお金と別にしておく','不動産は、ほしい日に現金にできません。進学の時期が決まっているお金は、預金で分けておきましょう。'],[/相続|遺産|実家/,'相続は、分け方から考える','建物は、きょうだいで等分しにくい財産です。また2027年1月1日以後の相続では、直前5年以内に買った賃貸用不動産は、原則として時価に近い評価になります。早めに税理士へ相談を。'],[/転職|独立|起業|退職する/,'仕事が変わる前後の借入は慎重に','収入が変わると、ローンの審査や返済の余力も変わります。次の収入が固まってから借りるほうが安全です。'],[/妻|夫|反対|内緒|家族に言/,'家族と同じ画面を見て決める','返済は長い年月つづきます。「きびしければ」の未来を一緒に見て、納得できるかを確かめてください。'],[/生命保険|団信|保険がわり|保険代わり/,'保険のかわりかは、保険料とくらべる','団信でローンが消えても、空室や修理の負担は家族に残ります。同じ保障の掛け捨て保険がいくらかも調べてみましょう。'],[/リボ|カードローン|キャッシング/,'金利の高い借金があるなら、先に返す','返すだけで、その金利と同じ利回りの投資をしたのと同じ効果があります。'],[/住宅ローン(で|を使)/,'住宅ローンで貸す家を買ってはいけない','自分が住むためのローンです。目的外に使うと、一括返済を求められることがあります。'],[/不安|こわい|怖い|心配/,'不安は、数字にすると小さくできる','「ためしてみる」で家賃と金利を悪いほうへ動かし、それでも暮らせるかを見てください。暮らせないなら、見送って正解です。']];
+const TALK={unitNew:[['月々わずかな負担で、資産が持てます','毎月払う時点で、投資としては赤字です。負担の合計と、売ったときに残る額を聞きましょう。'],['新しいので、ずっと安心です','新しさの価値は、最初の入居で薄れます。築10年の似た部屋の家賃と売値を、一緒に見せてもらいましょう。']],unit:[['今の入居者がいるので、買った日から家賃が入ります','その家賃が相場より高いと、次の入居者から収入が下がります。契約した時期と、近くの募集家賃を聞きましょう。'],['管理費が安いのでお得です','修繕積立金が足りないと、あとで値上げや一時金があります。管理組合の積立額と工事の計画を見せてもらいましょう。']],aptNew:[['新築なので、満室はすぐです','募集を始める時期と、満室になるまでの家賃ゼロの月数を計算に入れましょう。近くの空室の数も調べてください。'],['建築費は、家賃で十分まかなえます','新築の高い家賃は長く続きません。築10年の家賃まで下げても返せるかを、計算し直してもらいましょう。']],apt:[['満室なので、利回りは確かです','今の入居者が出たあと、同じ家賃で貸せるとは限りません。部屋ごとの入居時期と契約書を見せてもらいましょう。'],['古くても、家賃が入るから大丈夫です','外壁・屋根・配管の工事が近いと、数年分の手残りが消えます。修理の記録と見積もりを求めましょう。']],owned:[['工事をすれば、すぐ借り手がつきます','工事費を何年で取り戻せるかを聞きましょう。2社以上の管理会社に、借り手がつく家賃を査定してもらうと安心です。'],['土地があるなら、アパートを建てましょう','土地の価値も投資額に入れて計算してください。建てたことで、更地で売るより安くなる場合があります。']],all:[['銀行が貸すのだから、良い物件です','銀行が主に見ているのは、あなたの返す力です。物件がもうかるかは、別の話です。'],['ローンが終われば、年金がわりになります','終わる年齢と、そのときの築年数を確かめましょう。そこまで修理費を払い続けられるかが大切です。'],['赤字でも、税金が戻るから得です','赤字は、あなたのお金が減った結果です。売るときに税金が増えることもあります。']]};
+const LIST=[['近くの似た部屋の家賃を、2つ以上の管理会社に聞いた'],['近くの似た物件が、いくらで売れているか調べた'],['今の入居者の契約書と、家賃の支払い状況を見た'],['修繕の記録と、これからの工事予定を見た'],['管理費と修繕積立金が、値上がりする予定か確かめた','unit'],['土地の境界と、建て直しができるかを確かめた','apt'],['洪水・土砂・地震の危険を、ハザードマップで見た'],['新しい耐震基準（1981年6月以降）の建物か確かめた'],['家賃保証の見直し時期と、解約の条件を読んだ','sub'],['2つ以上の銀行で、金利と期間を聞いた','loan'],['金利が1.5ポイント上がっても払えるか確かめた','loan'],['重要事項説明書を、契約の前日までに受け取って読んだ'],['売主・仲介会社の免許番号と、過去の処分を調べた'],['家族に、きびしい未来まで見せて話した']];
+function advice(){const d=D(),j=judge(d),r=j.r,a=[],L=j.v==='go'?{}:levers(d),mg=margins(d);
+ if(j.left<0)a.push(['頭金の計画を組み直す',`貯金より${man(-j.left)}多く必要です。値段の低い物件にするか、ためてから始めましょう。`]);
+ if(r.dscr!==null&&r.dscr<1)a.push(['この条件のまま、契約しない',`経費を引いた家賃は年${man(r.noi)}、返済は年${man(r.ads)}。差額を${d.hold}年払い続ける計画になっています。`]);
+ if(!d.owned&&j.ratio>1.05)a.push(['値段の根拠を聞き、交渉する',`家賃から見た価値は${man(r.fair)}ほど。${man(d.price)}との差を説明できる材料（立地・広さ・将来の開発）があるか、売り手に聞いてください。`]);
+ if(d.owned&&j.ratio>1.1)a.push(['「貸す」と「売る」を並べて比べる',`売れば${man(d.price)}、貸すと年${man(r.cf)}の手残り。思い入れも大切ですが、空き家のまま置くのがいちばん費用だけかかります。売る場合の査定も3社ほど取りましょう。`]);
+ if(r.h.total<0&&r.h.net>=0)a.push(['最後に損をする計画だと知っておく',`${d.hold}年間の手残りと売却を合わせても、${man(-r.h.total)}のマイナスです。${d.owned?'工事費を減らすか、売る道と比べてください。':'持つ年数・値段・頭金を見直さないかぎり、入れたお金は戻りません。'}`]);
+ if(r.h.net<0)a.push(['売れない状態になることを知っておく',`${d.hold}年後に売ると、ローンを返すのに${man(-r.h.net)}足りません。急にお金が必要になっても、手放せない計画です。`]);
+ if(r.irr!==null&&r.irr<d.goalRate&&r.h.total>=0)a.push(['手間とリスクに見合うか考える',`年にならすと${pct(r.irr)}。ほしい利回り${pct(d.goalRate)}に届きません。ほかの使い道もくらべましょう。`]);
+ if(j.s.cfM<-d.maxLoss)a.push(['悪い年のためのお金を分けておく',`悪いことが重なると、月に${mon(-j.s.cfM)}の持ち出しです。1年分の${man(-j.s.cfM*12)}を、物件専用の口座に置けるか確かめてください。`]);
+ if(j.left>=0&&j.months<6)a.push(['生活のお金を先に守る',`買ったあとに残るのは生活費の${Math.floor(j.months)}か月分です。6か月分（${man(d.living*6)}）は手をつけないでおきましょう。`]);
+ if(j.ev!==null&&j.ev<0)a.push([`「${esc(d.eventName)}」のお金を先に取り分ける`,`${d.eventIn}年後に${man(-j.ev)}足りない計算です。それまでに毎月${mon(-j.ev/d.eventIn/12)}ためられるかが分かれ目です。`]);
+ if(r.loan&&d.age+d.years>d.retire)a.push(['仕事をやめる前に、返し終える道も見る',`返済は${d.age+d.years}歳まで。${d.retire}歳の時点で${man((r.Y[Math.max(0,d.retire-d.age-1)]||r.Y[0]).bal)}残ります。途中で多めに返す計画を立てましょう。`]);
+ if((r.ads+d.otherDebt)/Math.max(1,d.income)>.4)a.push(['借りすぎに注意する',`ほかのローンと合わせた返済は年収の${Math.round((r.ads+d.otherDebt)/d.income*100)}%です。空室が続いたとき、給料だけで支えられるか確かめてください。`]);
+ if(d.bg==='tax')a.push(['税金の効果は、終わりまで見る',`税金を引いた後の通算は${plus(r.h.totalT)}。値下がりと売るときの税金まで入れた額です。建物を経費にできるのは、この条件だと${r.life}年ほどです。`]);
+ if(d.bg==='heir')a.push(['相続の新しいルールを確かめる','2027年1月1日以後の相続では、直前5年以内に買ったり建てたりした賃貸用不動産は、原則として時価に近い評価になります。「買えば相続税が下がる」とは言い切れません。']);
+ if(f.sublease)a.push(['家賃保証が下がったあとで計算し直す',`保証の家賃が1割下がると、手残りは月${mon(calc(d,{rent:.9}).cfM)}になります。`]);
+ if(d.unit&&!a.some(x=>x[0].includes('悪い年')))a.push(['一部屋なら、空室は「全部か、ゼロか」',`空けば収入はゼロ。3か月空くと${man(3*r.rentM)}の家賃を失います。その間の返済と経費を、貯金から払えるようにしておきましょう。`]);
+ if(d.rateType==='var'&&r.loan)a.push(['金利が上がったときの返済を知っておく',`1ポイント上がると、返済は月に${mon((calc(d,{rate:1}).ads-r.ads)/12)}増えます。固定金利の見積もりも取りましょう。`]);
+ if(!a.length)a.push(['数字の裏づけを取る','計画の形は整っています。あとは、家賃・売値・修理の予定を書類で確かめる段階です。']);
+ const memo=WORDS.filter(w=>w[0].test(f.memo||'')).slice(0,5),lv=[];
+ if(L.price)lv.push(['値段',man(Math.floor(L.price))+'以下',`いまより${man(d.price-Math.floor(L.price))}安く`]);if(L.equity)lv.push(['自分で出すお金',man(Math.ceil(L.equity))+'以上',`あと${man(Math.ceil(L.equity)-d.equity)}増やす`]);if(L.rate)lv.push(['金利',pct(L.rate)+'以下','ほかの銀行にも聞く']);if(L.years)lv.push(['返す期間',L.years+'年以上',`終わるのは${d.age+L.years}歳`]);if(L.rent)lv.push(['ひと月の家賃',mon(L.rent)+'以上','相場がそこまであるか調べる']);
+ const tk=[...TALK[d.owned?'owned':(d.unit?'unit':'apt')+(d.isNew?'New':'')],...TALK.all],cl=LIST.filter(x=>!x[1]||(x[1]==='unit'&&d.unit)||(x[1]==='apt'&&!d.unit)||(x[1]==='sub'&&f.sublease)||(x[1]==='loan'&&r.loan)).filter(x=>!d.isNew||!/入居者の契約書|修繕の記録|新しい耐震/.test(x[0])).filter(x=>!d.owned||!/入居者の契約書|売主|重要事項/.test(x[0]));
+ $('#adv').innerHTML=`<p class="sub">判定は「${VN[j.v]}」。あなたの数字から、大事な順に並べました。${Object.keys(trial).length?'「ためしてみる」で動かした条件で表示しています。':''}</p><ol class="ad">${a.slice(0,6).map(x=>`<li><h3>${x[0]}</h3><p>${x[1]}</p></li>`).join('')}</ol>
+ ${memo.length?`<div class="blk"><h2>書いてくれた事情について</h2><ol class="ad">${memo.map(m=>`<li><h3>${m[1]}</h3><p>${m[2]}</p></li>`).join('')}</ol></div>`:''}
+ <div class="blk">${j.v==='go'?`<h2>どこまで悪くなっても、赤字にならないか</h2><div class="lev">${[['家賃の値下がり',mg.rent===null?'90%まで':mg.rent.toFixed(0)+'%まで'],...(mg.rate!==null||r.loan?[['金利の上昇',mg.rate===null?'12ポイント以上':mg.rate.toFixed(1)+'ポイントまで']]:[]),['空室の増加',mg.vac===null?'95ポイントまで':mg.vac.toFixed(0)+'ポイントまで']].map(x=>`<div>${x[0]}<b>${x[1]}</b><span class="sm">1年目、それだけが起きた場合</span></div>`).join('')}</div>`:
+ `<h2>ここを変えれば「適正」に届く</h2>${lv.length?`<p>どれか一つだけ変えた場合の目安です。</p><div class="lev">${lv.map(x=>`<div>${x[0]}<b>${x[1]}</b><span class="sm">${x[2]}</span></div>`).join('')}</div>`:L.combo?`<p>一つを直すだけでは届きません。値段が<b>${man(L.combo.price)}以下</b>になり、自分のお金を<b>${man(L.combo.equity)}</b>出して、ようやく届きます。${L.combo.price<d.price*.85?'値引きで届く差ではないので、別の物件を探すほうが近道です。':''}</p>`:'<p>ふつうに直せる範囲では「適正」に届きません。この物件は見送り、別の選択肢と比べることをおすすめします。</p>'}`}</div>
+ <div class="blk"><h2>こう言われたら、こう考える</h2>${tk.map((x,i)=>`<details ${i<2?'open':''}><summary>「${x[0]}」</summary><p>${x[1]}</p></details>`).join('')}</div>
+ <div class="blk"><h2>ハンコを押す前のチェック</h2><p id="cn" class="say"></p>${cl.map(x=>`<label class="chk"><input type="checkbox" data-c="${esc(x[0])}" ${checks[x[0]]?'checked':''}>${x[0]}</label>`).join('')}</div>
+ <div class="blk"><h2>困ったときの相談先</h2><p><b>しつこい勧誘や契約の不安</b>：消費者ホットライン「188」。近くの消費生活センターにつながります。</p>${d.owned?'':'<p><b>もう申し込んでしまった</b>：売主が不動産会社で、事務所など以外の場所で申し込んだ場合は、書面で説明を受けた日から8日以内なら取りやめられることがあります（クーリング・オフ）。早めに188へ。</p>'}<p><b>税金と相続</b>：税理士、または税務署。<b>家計全体</b>：物件を売らないファイナンシャルプランナー。</p></div>
+ <p class="row blk"><button class="btn b" data-go="result">条件を変えてためす</button><button class="btn" id="cp">結果を文章でコピー</button><span id="cpn" role="status"></span></p>`;
+ const cnt=()=>{const n=cl.filter(x=>checks[x[0]]).length;$('#cn').textContent=n===cl.length?'すべて確認できました。':`${cl.length}項目のうち、${n}項目を確認ずみ。残りが埋まるまで、契約は待ちましょう。`};cnt();
+ $$('[data-c]').forEach(i=>i.onchange=()=>{checks[i.dataset.c]=i.checked;keep();cnt()});
+ $('#cp').onclick=async()=>{const t=`【大家さんになる前に・判定結果】\n背景：${(BG.find(b=>b.id===d.bg)||BG[0]).t}\n判定：${VN[j.v]}（${j.score}点）\n値段 ${man(d.price)}／自分のお金 ${man(r.cash)}／借入 ${man(r.loan)}（${pct(d.rate)}・${d.years}年）\n毎月の手残り ${mon(r.cfM)}／${d.hold}年の通算 ${plus(r.h.total)}（税引前）\n\n助言\n${a.slice(0,6).map((x,i)=>`${i+1}. ${x[0]}：${x[1]}`).join('\n')}\n\n※入力した数字にもとづく目安です。`.replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(n));try{await navigator.clipboard.writeText(t);$('#cpn').textContent='コピーしました'}catch(e){$('#cpn').textContent='コピーできませんでした'}}}
+
+/* ---- 部屋の移動 ---- */
+function show(){const i=Math.max(0,STEPS.findIndex(s=>s[0]===location.hash.slice(1))),k=STEPS[i][0];seen=Math.max(seen,i);keep();STEPS.forEach(s=>$('#s-'+s[0]).hidden=s[0]!==k);
+ $('#nav').innerHTML=STEPS.map((s,n)=>`<a href="#${s[0]}" ${n===i?'aria-current="step"':n<=seen?'class="done"':''}>${s[1]}</a>`).join('');
+ if(k==='result')result();if(k==='story')story();if(k==='advice')advice();if(['you','home','money'].includes(k))forms();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
+addEventListener('hashchange',show);drawPlan();forms();show();
+}
+</script></body></html>

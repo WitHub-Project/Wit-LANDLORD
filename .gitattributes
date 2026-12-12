@@ -1,0 +1,10 @@
+# 改行は LF にそろえる（Windows でも作業ツリーを CRLF にしない）
+* text=auto eol=lf
+
+# 試作版は「正解の基準」なので、改行も含めて受け取ったまま保つ
+reference/prototype/** -text
+
+# 画像
+*.jpg binary
+*.jpeg binary
+*.png binary

@@ -7,7 +7,7 @@
 > **要約**
 > - 技術: TypeScript ／ Preact + Signals ／ Vite（単一 HTML 出力）／ Cloudflare Workers（静的配信＋2つのAPI）／ Web Crypto API（外部の暗号ライブラリは使わない）
 > - 進め方: 試作版を「正解の基準」として数値と文言を取り出し（ゴールデン）、それと一致することを確かめながら TypeScript に移す（M0〜M3）。そのあと設計書で新しく決まった「名義と税」「解析・広告・お問い合わせ」を足す（M4〜M6）。最後に設計書9章のテストを全部自動化して公開する（M7〜M8）。
-> - 最初のタスクは **T0-01**。人に早めに決めてほしいものは **D-01・D-05・D-07**（6章）。
+> - T0-01（資料の取り込み）は完了。次のタスクは **T0-02**。人に早めに決めてほしいものは **D-05・D-07**（6章）。
 
 ---
 
@@ -266,14 +266,14 @@ M3 が終わった時点で、ローカルで試作版と同等に動く「新�
 
 ### M0 基盤づくり
 
-- [ ] **T0-01 入力資料をリポジトリに取り込む** — `S` · 依存: なし
+- [x] **T0-01 入力資料をリポジトリに取り込む** — `S` · 依存: なし（2026-12-12 完了・4資料を取り込み、`docs/source/README.md` に版とハッシュを記録。試作版を無変更で保つため `.gitattributes` も先に作成）
   - D-01 を待たずに着手してよい。ただし D-01 が未決のあいだは、取り込んだ資料をコミットに含めない（コミットを頼まれたら、その前に D-01 を確認する）。
   - 設計書を pandoc で Markdown にして `docs/source/design.md` へ（図は `docs/source/img/system.png`、数式は GitHub で表示できる ```` ```math ```` に整える）。仕様書（PDF・4ページ）を書き起こして `docs/source/spec.md` へ（表は Markdown の表に）。試作版を **無変更で** `reference/prototype/index.html` へ。ロゴを `assets/brand/wit-landlord-logo.jpg` へ。
   - `docs/source/README.md` に、各資料の版（日付）・元のファイル名・変換方法・優先順位（設計書が正）・試作版の SHA-256 を書く。
   - 完了条件: 4つが所定の場所にあり、design.md の表と数式が崩れていない（目視）。
 
 - [ ] **T0-02 モノレポの雛形を作る** — `S` · 依存: なし
-  - pnpm workspaces（`packages/*`・`apps/*`）、`tsconfig.base.json`（strict・`noUncheckedIndexedAccess`）、`.editorconfig`、`.gitattributes`（`* text=auto eol=lf`）、`.gitignore`（`node_modules`・`dist`・`.wrangler`・`.dev.vars`・`docs/private/`・テスト結果）、`.node-version`（24）、`package.json` の `engines` と `packageManager`。
+  - pnpm workspaces（`packages/*`・`apps/*`）、`tsconfig.base.json`（strict・`noUncheckedIndexedAccess`）、`.editorconfig`、`.gitattributes`（T0-01 で作成済み。必要なら追記）、`.gitignore`（`node_modules`・`dist`・`.wrangler`・`.dev.vars`・`docs/private/`・テスト結果）、`.node-version`（24）、`package.json` の `engines` と `packageManager`。
   - ルートのスクリプト: `check`（lint・型・単体テスト）、`build`、`dev`、`e2e`、`golden`（中身は後のタスクで埋める）。README.md に概要と使い方。
   - 完了条件: `pnpm install` と `pnpm check` が Windows と Linux（CI）の両方で通る。
 
@@ -605,11 +605,11 @@ M3 が終わった時点で、ローカルで試作版と同等に動く「新�
 ## 6. 人が決めること
 
 ### 6.1 決定ゲート
-「状態」は、決まったら `決定済み（YYYY-MM-DD）: 内容` に書きかえる。**早めに決めてほしいもの: D-01（最初のコミットの前）、D-05 と D-07（外部の確認に時間がかかる）。**
+「状態」は、決まったら `決定済み（YYYY-MM-DD）: 内容` に書きかえる。**早めに決めてほしいもの: D-05 と D-07（外部の確認に時間がかかる）。**
 
 | ID | 決めること | 推奨案 | 止まるタスク | 状態 |
 |---|---|---|---|---|
-| D-01 | 設計書・仕様書・試作版を、公開リポジトリに置いてよいか | `docs/source/` に置く。社外に出せない部分があれば `docs/private/`（Git の対象外）に置く | T0-01 で取り込んだ資料のコミット（作業は止まらない） | 未決 |
+| D-01 | 設計書・仕様書・試作版を、公開リポジトリに置いてよいか | `docs/source/` に置く。社外に出せない部分があれば `docs/private/`（Git の対象外）に置く | T0-01 で取り込んだ資料のコミット（作業は止まらない） | 決定済み（2026-12-12）: 公開リポジトリに置いてよい（コミット・プッシュの許可あり） |
 | D-02 | 本体のドメインと広告用のドメイン | 本体は独自ドメイン。広告用は設計書どおり別の登録ドメイン（本体のサブドメインでも親ページは読めないが、その場合は設計書を更新） | T5-07, T6-08 | 未決 |
 | D-03 | Cloudflare のアカウントと、GitHub に置く API トークン | デプロイ専用で権限を最小にしたトークン | T5-07, T5-08 | 未決 |
 | D-04 | 解析サービス | Workers Analytics Engine（第三者に出さない）。GA4 の画面がどうしても必要なら GA4（Measurement Protocol） | T5-04, T6-06 | 未決 |

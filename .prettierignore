@@ -1,0 +1,6 @@
+reference/
+docs/source/
+pnpm-lock.yaml
+dist/
+tools/golden/out/
+packages/core/test/golden/

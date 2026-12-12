@@ -1,0 +1,17 @@
+// まだデプロイしていない。デプロイの前に、送り先・CSP・「外部送信について」を同時に変えること（CLAUDE.md）
+{
+  "name": "ooya-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://example.invalid",
+    "MAIL_FROM": "noreply@example.invalid",
+    "MAIL_TO": "contact@example.invalid",
+  },
+  "send_email": [{ "name": "MAILER" }],
+  "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "RateLimiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
+  "observability": { "enabled": true },
+}

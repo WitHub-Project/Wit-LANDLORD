@@ -1,0 +1,186 @@
+// 背景・あなた・物件・お金の画面
+import { BG, calc, loanRows, norm, watch } from '@ooya/core';
+import { useMemo } from 'preact/hooks';
+import { actions, type State } from '../state';
+import { AdSlot } from '../ads';
+import { Fields, Notes, buyerFields, homeExtraFields, homeFields, moneyFields, youFields } from './forms';
+import { GoButton, ScreenHeading } from '../ui';
+
+/** 間取り図の部屋の絵（試作版の ART を要素にしたもの） */
+const ART: preact.JSX.Element[] = [
+  <path d="M4 4h66v66H4zM4 26h44v44M26 26V4M48 26h22M48 48h22M26 48h22" />,
+  <>
+    <rect x="22" y="6" width="46" height="18" />
+    <circle cx="45" cy="42" r="10" />
+    <path d="M32 15h26M35 52q10 8 20 0" />
+  </>,
+  <>
+    <rect x="14" y="6" width="54" height="34" rx="10" />
+    <circle cx="26" cy="23" r="3" />
+    <circle cx="60" cy="58" r="10" />
+  </>,
+  <path d="M6 12h62v52H6zM18 12v52M30 12v52M42 12v52M54 12v52M10 38h52M56 32l7 6-7 6" />,
+  <>
+    <rect x="10" y="6" width="58" height="24" />
+    <circle cx="24" cy="18" r="7" />
+    <circle cx="43" cy="18" r="7" />
+    <circle cx="59" cy="18" r="4" />
+    <path d="M10 42h58M10 48h58" />
+  </>,
+  <path d="M8 66V10M8 66h56M8 10a56 56 0 0 1 56 56" />,
+  <path d="M6 8h62v56H6zM6 36h62M16 8v28M26 8v28M36 8v28M46 8v28M56 8v28M12 36l50 28" />,
+  <>
+    <rect x="10" y="10" width="26" height="54" />
+    <rect x="40" y="10" width="26" height="54" />
+    <path d="M10 26h26M40 26h26" />
+    <rect x="15" y="13" width="16" height="9" />
+    <rect x="45" y="13" width="16" height="9" />
+  </>,
+];
+
+export function Why({ s }: { s: State }) {
+  return (
+    <section class="st" id="s-why">
+      <ScreenHeading level={1}>
+        その不動産投資、
+        <br />
+        あなたに合っていますか
+      </ScreenHeading>
+      <p class="sub lead-w">
+        同じ物件でも、買う理由がちがえば答えは変わります。まず、いちばん近い部屋を選んでください。
+      </p>
+      <div class="plan" id="plan">
+        {BG.map((b, i) => (
+          <button
+            class="room"
+            type="button"
+            data-bg={b.id}
+            aria-pressed={s.f.bg === b.id}
+            key={b.id}
+            onClick={() => actions.selectBg(b.id)}
+          >
+            <svg viewBox="0 0 74 74" aria-hidden="true">
+              {ART[i]}
+            </svg>
+            <b>{b.t}</b>
+            <span>{b.s}</span>
+          </button>
+        ))}
+      </div>
+      <h3>
+        <label htmlFor="memo">あなたの事情を、自分の言葉で（書かなくても進めます）</label>
+      </h3>
+      <p class="sm sub" id="memo-h">
+        例：「職場に来た営業の人に、節税になるとすすめられた。妻は反対している」。気になる言葉を拾って、助言に反映します。この欄の文章も、端末の外には送りません。
+      </p>
+      <textarea
+        id="memo"
+        maxLength={600}
+        aria-describedby="memo-h"
+        value={s.f.memo ?? ''}
+        onInput={(e) => actions.setMemo(e.currentTarget.value)}
+      />
+      <p class="row">
+        <GoButton to="you">次へ：あなたのこと</GoButton>
+      </p>
+      <AdSlot />
+    </section>
+  );
+}
+
+function useChecks(s: State) {
+  return useMemo(() => {
+    const d = norm(s.f);
+    const r = calc(d);
+    return { d, r, w: watch(s.f, d, r) };
+  }, [s.f]);
+}
+
+export function You({ s }: { s: State }) {
+  const { w } = useChecks(s);
+  return (
+    <section class="st" id="s-you">
+      <ScreenHeading>あなたのことを教えてください</ScreenHeading>
+      <p class="eg">いま入っている数字は、選んだ背景に合わせた見本です。ご自分の数字に書きかえてください。</p>
+      <Fields list={youFields(s.f)} f={s.f} />
+      <div id="g-you">
+        <Notes items={w.you} />
+      </div>
+      <p class="row">
+        <GoButton to="why" back>
+          戻る
+        </GoButton>
+        <GoButton to="home">次へ：物件のこと</GoButton>
+      </p>
+    </section>
+  );
+}
+
+export function Home({ s }: { s: State }) {
+  const { w } = useChecks(s);
+  return (
+    <section class="st" id="s-home">
+      <ScreenHeading>検討している物件は</ScreenHeading>
+      <p class="eg">
+        販売資料を見ながら入れてください。わからない欄は空欄のままで大丈夫です。目安の数字で計算し、結果で「確かめること」としてお知らせします。
+      </p>
+      <Fields list={homeFields(s.f)} f={s.f} />
+      <details>
+        <summary>くわしく決めたい人向けの設定</summary>
+        <Fields list={homeExtraFields()} f={s.f} />
+      </details>
+      <div id="g-home">
+        <Notes items={w.home} />
+      </div>
+      <p class="row">
+        <GoButton to="you" back>
+          戻る
+        </GoButton>
+        <GoButton to="money">次へ：お金のこと</GoButton>
+      </p>
+    </section>
+  );
+}
+
+export function Money({ s }: { s: State }) {
+  const { d, r, w } = useChecks(s);
+  return (
+    <section class="st" id="s-money">
+      <ScreenHeading>お金はどう用意しますか</ScreenHeading>
+      <Fields list={moneyFields()} f={s.f} />
+      <div id="loan">
+        <div class="scroll">
+          <table>
+            <caption class="vh">借入額と毎月の返済</caption>
+            <tbody>
+              {loanRows(d, r).map((x) => (
+                <tr key={x.label}>
+                  <td>{x.strong ? <b>{x.label}</b> : x.label}</td>
+                  <td>{x.strong ? <b>{x.value}</b> : x.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <h3 class="blk-s">買う名義と税</h3>
+      <Fields list={buyerFields(s.f)} f={s.f} />
+      {s.f.buyer === 'corp' ? (
+        <p class="sm sub">
+          役員報酬、社会保険料、法人から個人へのお金の移し方は計算しません。法人の税は「法人の手元に残る額」として概算します。
+        </p>
+      ) : null}
+      <div id="g-money">
+        <Notes items={w.money} />
+      </div>
+      <p class="row">
+        <GoButton to="home" back>
+          戻る
+        </GoButton>
+        <GoButton to="result" judge>
+          判断する
+        </GoButton>
+      </p>
+    </section>
+  );
+}

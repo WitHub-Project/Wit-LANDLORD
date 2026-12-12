@@ -1,0 +1,209 @@
+/* 試作版の CSS（prototype.css）に足したもの。試作版の style 属性を、CSP を緩めずに済むようクラスに置きかえた */
+.lead-w {
+  max-width: 42em;
+}
+.stops {
+  padding-left: 1.2em;
+  margin: 0.6em 0;
+}
+.mb0 {
+  margin-bottom: 0;
+}
+.blk-s {
+  margin-top: 1.6em;
+  margin-bottom: 0.4em;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 10;
+  background: var(--wall);
+  color: var(--bg);
+  padding: 8px 16px;
+  font-weight: 700;
+}
+.skip:focus {
+  top: 8px;
+}
+.brand a {
+  text-decoration: none;
+}
+.brand a:hover {
+  text-decoration: underline;
+}
+.hdr-r {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.contact-link {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+[data-screen-heading]:focus {
+  outline: none;
+}
+[data-screen-heading]:focus-visible {
+  outline: none;
+}
+.ver h2 {
+  font-size: clamp(22px, 3vw, 30px);
+}
+/* グラフ（試作版では属性で指定していた色） */
+.c-price-area {
+  fill: var(--tatami);
+}
+.c-loan-area {
+  fill: var(--floor);
+  opacity: 0.88;
+}
+.c-loan-line {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.c-price-line {
+  fill: none;
+  stroke: var(--wall);
+  stroke-width: 4;
+}
+.c-base {
+  stroke: var(--wall);
+  stroke-width: 3;
+}
+.c-hold {
+  stroke: var(--wall);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.c-dot {
+  fill: var(--wall);
+}
+.c-dot-loan {
+  fill: var(--red);
+}
+.fig text.c-loan-text {
+  fill: var(--red);
+}
+/* お問い合わせ */
+.cform fieldset {
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+  display: grid;
+  gap: 18px;
+}
+.cform input:not([type='checkbox']),
+.cform select,
+.cform textarea {
+  width: 100%;
+  max-width: 520px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid var(--wall);
+  background: var(--bg);
+  border-radius: 0;
+  font-size: 17px;
+}
+.cform textarea {
+  max-width: 100%;
+  min-height: 180px;
+}
+.cform label {
+  font-weight: 700;
+  display: block;
+}
+.cform .chk {
+  font-weight: 500;
+  display: flex;
+}
+.cform fieldset:disabled {
+  opacity: 0.6;
+}
+.err {
+  color: var(--stop);
+  font-weight: 700;
+  font-size: 15px;
+  margin: 4px 0;
+}
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.note.ok {
+  background: var(--tatami);
+}
+.note p {
+  margin: 0.3em 0;
+}
+.receipt {
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+/* 公表ページ */
+.doc p,
+.doc li {
+  max-width: 46em;
+}
+.doc-t td,
+.doc-t th {
+  text-align: left;
+  white-space: normal !important;
+}
+/* 広告（判定と紛らわしくしない） */
+.adslot {
+  margin: 36px 0 0;
+  padding: 10px 0;
+  border-top: 2px dashed var(--line);
+  text-align: center;
+}
+.adlabel {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 0 0 4px;
+}
+.adslot iframe {
+  border: 1px solid var(--line);
+  max-width: 100%;
+}
+/* フッター */
+.foot-links {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.brandmark img {
+  display: block;
+  height: 40px;
+  width: auto;
+  opacity: 0.9;
+}
+@media (prefers-color-scheme: dark) {
+  .brandmark img {
+    background: #fff;
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 600px) {
+  .brand .hdr-r {
+    display: flex;
+  }
+  .hdr-r a:first-child {
+    display: none;
+  }
+}

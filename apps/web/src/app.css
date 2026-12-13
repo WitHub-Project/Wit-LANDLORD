@@ -1,4 +1,20 @@
 /* 試作版の CSS（prototype.css）に足したもの。試作版の style 属性を、CSP を緩めずに済むようクラスに置きかえた */
+/* 夜の配色（Issue #8）: 真っ黒と真っ白の差をやわらげ、目が疲れにくい色にする。判定の色は試作版のまま */
+:root {
+  --bg: light-dark(#fff, #1f2329);
+  --ink: light-dark(#1c2129, #e1e4e8);
+  --sub: light-dark(#545c68, #aab2bd);
+  --wall: light-dark(#1c2129, #b8bfc9);
+  --line: light-dark(#d5d9de, #3e4550);
+  --soft: light-dark(#f3f4f2, #272c33);
+}
+/* 本文の文字を少し太くする（Issue #8。いちばん細い 400 を 500 に） */
+body {
+  font-weight: 500;
+}
+html {
+  scroll-padding-top: 116px;
+}
 .lead-w {
   max-width: 42em;
 }
@@ -34,23 +50,39 @@
 .skip:focus {
   top: 8px;
 }
+/* ヘッダー: 左にサイト名、右に Wit LANDLORD のロゴ（押すとホーム＝背景へ）。手順バーと一緒に、どの画面でも上に固定 */
+.brand {
+  align-items: center;
+}
 .brand a {
   text-decoration: none;
 }
 .brand a:hover {
   text-decoration: underline;
 }
-.hdr-r {
+.brand-l {
   display: flex;
-  gap: 16px;
   align-items: baseline;
+  gap: 6px 16px;
   flex-wrap: wrap;
-  justify-content: flex-end;
 }
-.contact-link {
-  font-weight: 700;
-  color: var(--ink);
+.brand .brand-l b {
+  font-size: 23px;
+  line-height: 1.3;
   white-space: nowrap;
+}
+.brand-logo {
+  flex: none;
+  display: block;
+  line-height: 0;
+}
+.brand-logo img {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+.next {
+  font-weight: 900;
 }
 [data-screen-heading]:focus {
   outline: none;
@@ -181,29 +213,84 @@
   border: 1px solid var(--line);
   max-width: 100%;
 }
-/* フッター */
-.foot-links {
+/* フッター。案内（使い方〜外部送信）は、間取り図と同じく壁で仕切った部屋として並べる */
+.foot-menu {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  border: 3px solid var(--wall);
+  background: var(--wall);
+  margin: 0 0 20px;
+  font-size: 15px;
+}
+.foot-menu a {
   display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 8px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--bg);
+  word-break: auto-phrase;
+}
+.foot-menu a:hover {
+  text-decoration: underline;
+}
+.foot-menu a[aria-current] {
+  background: var(--wall);
+  color: var(--bg);
 }
 .brandmark img {
   display: block;
-  height: 40px;
+  height: 36px;
   width: auto;
-  opacity: 0.9;
+}
+/* 夜の配色では、ロゴの青を少しだけ明るくして読みやすくする */
+:root[data-theme='dark'] .brand-logo img,
+:root[data-theme='dark'] .brandmark img {
+  filter: brightness(1.25);
 }
 @media (prefers-color-scheme: dark) {
-  .brandmark img {
-    background: #fff;
-    padding: 4px 8px;
+  :root:not([data-theme='light']) .brand-logo img,
+  :root:not([data-theme='light']) .brandmark img {
+    filter: brightness(1.25);
   }
 }
+/* 使い方・よくある質問 */
+.guide {
+  padding-left: 1.4em;
+}
+.guide li {
+  margin: 0.4em 0;
+}
+.faq {
+  margin: 1em 0;
+}
+.faq > div {
+  border-top: 2px solid var(--line);
+  padding: 12px 0;
+}
+.faq dt {
+  font-weight: 900;
+}
+.faq dd {
+  margin: 4px 0 0;
+  max-width: 46em;
+}
 @media (max-width: 600px) {
-  .brand .hdr-r {
-    display: flex;
+  html {
+    scroll-padding-top: 96px;
   }
-  .hdr-r a:first-child {
-    display: none;
+  .brand .brand-l b {
+    font-size: 18px;
+  }
+  .brand-logo img {
+    height: 25px;
+  }
+  .foot-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

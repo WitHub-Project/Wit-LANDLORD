@@ -13,6 +13,7 @@ import {
   type ScenarioKey,
   type Verdict,
 } from '@ooya/core';
+import { isTheme, type Theme } from './theme';
 
 export const STORAGE_KEY = 'ooya-v1';
 
@@ -35,6 +36,8 @@ export interface State {
   seen: number;
   trial: Partial<Record<NumKey, number>>;
   sc: ScenarioKey;
+  /** 画面の色（設定）。auto は端末に合わせる */
+  theme: Theme;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -107,6 +110,7 @@ function load(): State {
     seen: typeof mem.seen === 'number' && Number.isInteger(mem.seen) ? Math.max(0, Math.min(6, mem.seen)) : 0,
     trial: {},
     sc: 'base',
+    theme: isTheme(mem.theme) ? mem.theme : 'auto',
   };
 }
 
@@ -115,8 +119,8 @@ const listeners = new Set<() => void>();
 
 function keep() {
   try {
-    const { f, saved, checks, touched, seen } = state;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ f, saved, checks, touched, seen }));
+    const { f, saved, checks, touched, seen, theme } = state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ f, saved, checks, touched, seen, theme }));
   } catch {
     // 保存できなくても続ける（INV-5）
   }
@@ -188,6 +192,9 @@ export const actions = {
   },
   setScenario(sc: ScenarioKey) {
     set({ sc }, false);
+  },
+  setTheme(theme: Theme) {
+    set({ theme });
   },
   markSeen(i: number) {
     if (i > state.seen) set({ seen: i });

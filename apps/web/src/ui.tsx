@@ -27,7 +27,7 @@ export function GoButton({
   return (
     <button
       type="button"
-      class={back ? 'btn b' : 'btn'}
+      class={back ? 'btn b' : 'btn next'}
       data-go={to}
       onClick={() => {
         if (judge) track('judge_run');

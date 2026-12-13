@@ -12,10 +12,11 @@
 
 | 写し | 元の資料 | 版 | 取り込み方 |
 |---|---|---|---|
-| `design.md`、`img/system.png` | 「大家さんになる前に」サイト設計書.docx | 2026-12-12 | pandoc（`-t gfm --wrap=none --extract-media`）で変換。変換後に手を入れたのは次の3点だけ: 図を Markdown の画像に、数式2つを ```` ```math ```` ブロックに（pandoc が `\ ` を `\\ ` にしていたのを原文に戻した）、Claude の共有リンク2つをリポジトリ内の写しへのリンクに |
+| `design.md`、`img/system.png` | 「大家さんになる前に」サイト設計書.docx | 2026-12-12 | pandoc（`-t gfm --wrap=none --extract-media`）で変換。変換後に手を入れたのは次の3点だけ: 図を Markdown の画像に、数式2つを ```` ```math ```` ブロックに（pandoc が `\ ` を `\\ ` にしていたのを原文に戻した）、Claude の共有リンク2つをリポジトリ内の写しへのリンクに。そのあと、ユーザーの指示（Issue #8）で3章・4章の一部を書きかえた（決定記録 DEC-010。変えた行には日付を書いてある） |
 | `spec.md` | 「大家さんになる前に」サイト仕様書.pdf（4ページ） | 2026-12-10 | 文字を書き起こし、表を Markdown の表にした。リンク先は PDF のリンク情報から取り出した（試作版へのリンクはリポジトリ内の写しに置きかえ） |
 | `reference/prototype/index.html` | 大家さんになる前に.html | 2026-12-12 受け取り | 無変更でコピー（改行は LF のまま。`.gitattributes` で変換しない設定） |
 | `assets/brand/wit-landlord-logo.jpg` | IMG_1899.JPG | 2026-12-12 受け取り | 無変更でコピー（1024×1024 の JPG。ベクター形式の原本は計画の D-10） |
+| `assets/brand/wit-landlord-logo.png` | IMG_3609.png | 2026-12-13 受け取り（Issue #8） | 無変更でコピー（2000×2000、背景が透明の PNG）。画面用の `apps/web/public/logo.png` は、これを切り抜いて高さ 96px に縮めたもの |
 
 ## 同一性の確認用ハッシュ（SHA-256）
 
@@ -23,6 +24,7 @@
 |---|---|
 | `reference/prototype/index.html` | `d32f8a2a5794c4ead1101f160bc6c6413135cea7ebce30a9b52a3f8c08408453` |
 | `assets/brand/wit-landlord-logo.jpg` | `969740f8ae569a939eb8da09039b458356da9af89dbfbdcbd09e1701dcd86a8a` |
+| `assets/brand/wit-landlord-logo.png` | `5845ca183b47c25b47bccb5578ab5df4a0ff0b12a85fdd6260d781dd35889b76` |
 | `docs/source/img/system.png` | `ad69a831ae244949aa66fc58b769422c117a82762c611fd489135de3a37b201b` |
 
 ## メモ

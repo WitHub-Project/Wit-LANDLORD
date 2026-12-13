@@ -6,7 +6,7 @@ import { analyticsEnabled } from '../net/analytics';
 import { contactEnabled } from '../net/contact';
 import { ScreenHeading } from '../ui';
 
-function BackRow({ back }: { back: () => void }) {
+export function BackRow({ back }: { back: () => void }) {
   return (
     <p class="row blk">
       <button type="button" class="btn b" onClick={back}>
@@ -145,7 +145,7 @@ export function Privacy({ back }: { back: () => void }) {
       <h3 class="blk-s">判定ツールに入れた内容</h3>
       <p>
         数字・選択肢・自由記入は、あなたの端末のブラウザの中（localStorage
-        の「ooya-v1」）にだけ保存します。サーバーには送らず、運営者も見ることができません。消したいときは、ブラウザの設定でこのサイトのデータを消してください。
+        の「ooya-v1」）にだけ保存します。設定で選んだ画面の色も、同じ場所に保存します。サーバーには送らず、運営者も見ることができません。消したいときは、ブラウザの設定でこのサイトのデータを消してください。
       </p>
       <h3 class="blk-s">外部への送信</h3>
       <p>

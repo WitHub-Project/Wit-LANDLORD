@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 import { BG } from '../packages/core/src/index';
 import { STEPS, expectNoBrokenText, go, openWith, sample } from './helpers';
 
+const INFO_PAGES = ['contact', 'external', 'privacy', 'guide', 'faq', 'about', 'terms', 'settings'];
+
 test.describe('見本8件を7画面で開いても、計算の失敗が出ない', () => {
   for (const b of BG)
     test(`${b.id} @cross`, async ({ page }) => {
@@ -18,7 +20,7 @@ test('幅390pxと1100pxで、横スクロールが出ない @cross', async ({ pa
   for (const width of [390, 1100]) {
     await page.setViewportSize({ width, height: 800 });
     await openWith(page, sample('tax'), 'why');
-    for (const s of [...STEPS, 'contact', 'external', 'privacy']) {
+    for (const s of [...STEPS, ...INFO_PAGES]) {
       await page.evaluate((h) => (location.hash = h), s);
       await page.waitForTimeout(50);
       const over = await page.evaluate(
@@ -174,7 +176,109 @@ test('ダークモードでも表示が崩れない', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await openWith(page, sample('old'), 'story');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe('rgb(20, 23, 28)');
+  // 夜の配色は、目が疲れにくいよう真っ黒より少し明るい色（Issue #8）
+  expect(bg).toBe('rgb(31, 35, 41)');
   await expect(page.locator('#chart path').first()).toBeVisible();
   await expectNoBrokenText(page);
+});
+
+test('ヘッダー: 左にサイト名、右に Wit LANDLORD のロゴ。ロゴを押すとホーム（背景）へ。右上のお問い合わせはない @cross', async ({
+  page,
+}) => {
+  await openWith(page, sample('old'), 'money');
+  const name = await page.locator('.brand .home-link').boundingBox();
+  const logo = page.locator('.brand-logo');
+  const box = await logo.boundingBox();
+  expect(name!.x).toBeLessThan(box!.x);
+  await expect(page.locator('header a', { hasText: 'お問い合わせ' })).toHaveCount(0);
+  await logo.click();
+  await expect(page.locator('#s-why')).toBeVisible();
+});
+
+test('ヘッダーと手順バーは、どの画面でもスクロールしても上に残る', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await openWith(page, sample('old'), 'why');
+  for (const s of [...STEPS, ...INFO_PAGES]) {
+    await page.evaluate((h) => (location.hash = h), s);
+    await page.waitForTimeout(50);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(30);
+    const top = await page.evaluate(() => [
+      Math.round(document.querySelector('.brand-logo')!.getBoundingClientRect().top),
+      Math.round(document.querySelector('#nav')!.getBoundingClientRect().top),
+    ]);
+    expect(top[0], s).toBeGreaterThanOrEqual(0);
+    expect(top[0], s).toBeLessThan(40);
+    expect(top[1], s).toBeLessThan(90);
+  }
+});
+
+test('ホーム画面の下に、使い方〜外部送信と設定への案内があり、それぞれ開ける', async ({ page }) => {
+  await openWith(page, sample('old'), 'why');
+  const menu = page.locator('footer .foot-menu a');
+  await expect(menu).toHaveText([
+    '使い方',
+    'よくある質問',
+    'このサイトについて',
+    '設定',
+    'プライバシーポリシー',
+    'サイト利用について',
+    'お問い合わせ',
+    '外部送信について',
+  ]);
+  for (const [label, id] of [
+    ['使い方', 'guide'],
+    ['よくある質問', 'faq'],
+    ['このサイトについて', 'about'],
+    ['設定', 'settings'],
+    ['プライバシーポリシー', 'privacy'],
+    ['サイト利用について', 'terms'],
+    ['お問い合わせ', 'contact'],
+    ['外部送信について', 'external'],
+  ]) {
+    await go(page, 'why');
+    await page.locator('footer .foot-menu a', { hasText: label }).click();
+    await expect(page.locator(`#s-${id}`)).toBeVisible();
+    await page.locator(`#s-${id} button`, { hasText: '戻る' }).last().click();
+    await expect(page.locator('#s-why')).toBeVisible();
+  }
+});
+
+test('設定で画面の色を夜・昼に変えられ、再読み込みしても残る', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await openWith(page, sample('old'), 'settings');
+  await expect(page.locator('[data-theme-choice="auto"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-theme-choice="dark"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+    .toBe('rgb(31, 35, 41)');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('[data-theme-choice="dark"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-theme-choice="light"]').click();
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+    .toBe('rgb(255, 255, 255)');
+  await page.locator('[data-theme-choice="auto"]').click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
+});
+
+test('「次へ」のボタンは太字（900）、ローンの金利の説明は金融機関の金利を入れる案内', async ({ page }) => {
+  await openWith(page, sample('old'), 'money');
+  expect(
+    await page
+      .locator('button.next')
+      .first()
+      .evaluate((e) => getComputedStyle(e).fontWeight),
+  ).toBe('900');
+  expect(
+    await page
+      .locator('#s-money p')
+      .first()
+      .evaluate((e) => getComputedStyle(e).fontWeight),
+  ).toBe('500');
+  await expect(page.locator('#s-money')).toContainText(
+    '投資用ローンは住宅ローンよりも高めです。予定してある金融機関の金利を適用してください。',
+  );
 });

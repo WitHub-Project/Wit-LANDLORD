@@ -7,7 +7,17 @@ for (const scheme of ['light', 'dark'] as const)
   test(`axe の検査に違反がない（${scheme}）`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await openWith(page, sample('old'), 'why');
-    for (const s of [...STEPS, 'contact', 'external', 'privacy']) {
+    for (const s of [
+      ...STEPS,
+      'contact',
+      'external',
+      'privacy',
+      'guide',
+      'faq',
+      'about',
+      'terms',
+      'settings',
+    ]) {
       await page.evaluate((h) => (location.hash = h), s);
       await page.waitForTimeout(80);
       // 折りたたみも開いて検査する

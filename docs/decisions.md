@@ -14,7 +14,8 @@
   - Node は Cloudflare のビルド環境の既定（24 系）、pnpm はリポジトリ直下の `packageManager`（corepack）で決まる。依存は自動で入る
 - **検査が落ちたときにデプロイされないこと**: Cloudflare の文書には、ビルドコマンドが失敗したら Deploy command を動かさない、とは書かれていない。ただ `dist/` はコミットしないので、検査が落ちると `dist` ができず、`wrangler deploy` は「assets.directory がない」で失敗する（手元で確認）。
 - **初回のビルドで確かめること**（文書に書かれていないもの）: Root directory が `apps/web` のとき、リポジトリ直下の `pnpm-lock.yaml` でワークスペース全体の依存が入るか。入らなければ、Build variables に `SKIP_DEPENDENCY_INSTALL=1` を入れ、Build command を `cd ../.. && pnpm install --frozen-lockfile && pnpm run check && pnpm --filter @ooya/web build` に変えて、ここを直す。手元では、まっさらな複製の `apps/web` で `pnpm install --frozen-lockfile` → Build command → `npx wrangler deploy --dry-run` が通り、ワークスペース全体に依存が入るのを確かめた（2026-12-16）。
-- **トークン**: デプロイ用の API トークンは Cloudflare が作って持つ。GitHub の Secrets（`CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID`）は要らなくなった。
+- **トークン**: デプロイ用の API トークンは Cloudflare 側で持つ。GitHub の Secrets（`CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID`）は要らなくなった。接続のとき（2026-12-16）は、同じアカウントにあった既存のビルド用トークン（別のプロジェクトと共用）を選んだ。このプロジェクト専用にしたいときは、Settings → Builds → API token で「Create new token」に変える。
+- **接続（2026-12-16）**: ダッシュボードで上の設定のとおり接続した（Preview builds はオフ、Build variables は空、Build watch paths は既定の `*`）。なお、リポジトリは非公開に変わっていて、makomo-oss では取得できない。
 - **失ったもの**: これまでの「main の CI（E2E を含む）が通ったら公開」という条件はなくなった。ビルドコマンドで lint・型・単体テストは通るが、E2E（Playwright）は Cloudflare では走らないので、E2E が落ちても公開される。GitHub の CI は今までどおり走るので、落ちたら直して push しなおす。
 - 計画 T5-08 の「PR ごとのプレビュー」「本番は手動承認」「ロールバックの手順」はまだ入れていない（ロールバックはダッシュボードの Deployments から前の版に戻せる）。
 

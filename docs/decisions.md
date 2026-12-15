@@ -2,6 +2,14 @@
 
 設計書・計画と違う判断や、計画の決定ゲート（D-xx）で決まったことを、新しいものから順に書く。
 
+## DEC-015 2026-12-16 検索向けの情報を足し、Google Search Console に登録する
+- ユーザーの指示（Search Console で SEO 対策）で、次のようにした。
+  - **ページの題名**: 「大家さんになる前に」→「大家さんになる前に｜不動産投資の判定ツール」（ホームの画面だけ。ほかの画面は従来どおり「◯◯｜大家さんになる前に」）。検索結果で何のサイトかわかるようにするため。試作版の題名とは違う。
+  - **index.html**: canonical（`https://landlord.withub.jp/`）、`og:url`・`og:site_name`・`og:locale`、OGP 画像を絶対 URL にし大きさ（1200×630）を書く、`twitter:card` を `summary_large_image` に。検索結果のサイト名用に、構造化データ（JSON-LD の `WebSite`）を置く。JSON-LD は実行されないデータだが、postbuild がほかのスクリプトと同じくハッシュを CSP に入れる（害はない）。
+  - **robots.txt・sitemap.xml**（`apps/web/public`）: すべて許可し、sitemap は「/」だけを載せる。画面の切り替えは「#」のあとの部分なので、Google は別の URL として扱わない。Cloudflare が robots.txt の先頭に自分の注意書き（Content Signals）を足すが、許可の内容は変わらない。
+  - **所有権の確認**: Search Console の確認は、DNS（withub.jp のドメイン プロパティ）か、確認用の meta タグで行う。Google アナリティクス・タグ マネージャーによる確認は使わない（送信先が増えるため。計画 1.3）。
+- 外部の送信先・CSP の許可先は増やしていない。
+
 ## DEC-014 2026-12-15 デプロイを Cloudflare の Workers Builds（GitHub 連携）に切り替える（DEC-013 のデプロイの方法を変更）
 - ユーザーの指示で、main に push するたびに **Cloudflare が自分でビルドしてデプロイする** 形にした。GitHub Actions の `deploy.yml` は消した（二重のデプロイを避ける）。
 - **Cloudflare 側の設定**（ダッシュボードの Workers & Pages → `wit-landlord` → Settings → Builds。GitHub との接続はユーザーが行う）:

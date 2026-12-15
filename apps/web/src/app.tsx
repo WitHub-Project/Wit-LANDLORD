@@ -91,7 +91,7 @@ export function App() {
   const title = route.page ? PAGE_TITLES[route.page] : STEPS[route.step]![1];
   useEffect(() => applyTheme(s.theme), [s.theme]);
   useEffect(() => {
-    document.title = route.step === 0 && !route.page ? '大家さんになる前に' : `${title}｜大家さんになる前に`;
+    document.title = route.step === 0 && !route.page ? '大家さんになる前に｜不動産投資の判定ツール' : `${title}｜大家さんになる前に`;
   }, [title]);
 
   return (

@@ -207,9 +207,29 @@ test('ヘッダーと手順バーは、どの画面でもスクロールして�
       Math.round(document.querySelector('.brand-logo')!.getBoundingClientRect().top),
       Math.round(document.querySelector('#nav')!.getBoundingClientRect().top),
     ]);
+    // スマホ: 上の余白14px・ロゴの行50px（ロゴ25pxを上下中央）・すき間12px のあとに手順バー（Issue #10）
     expect(top[0], s).toBeGreaterThanOrEqual(0);
     expect(top[0], s).toBeLessThan(40);
-    expect(top[1], s).toBeLessThan(90);
+    expect(top[1], s).toBeLessThan(80);
+  }
+});
+
+test('上部のヘッダーは以前の1.5倍の高さ。幅360pxでも横にはみ出さない（Issue #10）', async ({ page }) => {
+  for (const [width, height, font] of [
+    [1200, 147, 30],
+    [390, 134, 20],
+    [360, 134, 18],
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    await openWith(page, sample('old'), 'money');
+    const r = await page.evaluate(() => ({
+      h: document.querySelector('header.top')!.getBoundingClientRect().height,
+      font: parseFloat(getComputedStyle(document.querySelector('.brand-l b')!).fontSize),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    expect(Math.round(r.h), `${width}`).toBe(height);
+    expect(r.font, `${width}`).toBeGreaterThanOrEqual(font);
+    expect(r.overflow, `${width}`).toBe(0);
   }
 });
 
@@ -259,7 +279,7 @@ test('設定で画面の色を夜・昼に変えられ、再読み込みして�
   await page.locator('[data-theme-choice="light"]').click();
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-    .toBe('rgb(255, 255, 255)');
+    .toBe('rgb(245, 243, 238)'); // 昼はまぶしくない生成り色（Issue #10）
   await page.locator('[data-theme-choice="auto"]').click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
 });
@@ -279,6 +299,30 @@ test('「次へ」のボタンは太字（900）、ローンの金利の説明�
       .evaluate((e) => getComputedStyle(e).fontWeight),
   ).toBe('500');
   await expect(page.locator('#s-money')).toContainText(
-    '投資用ローンは住宅ローンよりも高めです。予定してある金融機関の金利を適用してください。',
+    '投資用ローンは住宅ローンよりも高めです。予定している金融機関の金利を入れてください。',
   );
+});
+
+test('大きな出費の最後に「その他」があり、選ぶと再読み込みしても残り、未来の年表に出る（Issue #10）', async ({
+  page,
+}) => {
+  await openWith(page, { ...sample('old'), eventIn: 5, eventCost: 300 }, 'you');
+  const opts = await page.locator('#i-eventName option').allTextContents();
+  expect(opts.at(-1)).toBe('その他');
+  await page.locator('#i-eventName').selectOption('その他');
+  await page.reload();
+  await expect(page.locator('#i-eventName')).toHaveValue('その他');
+  await go(page, 'story');
+  await expect(page.locator('#s-story')).toContainText('「その他」の年がくる');
+});
+
+test('フッターに初期値の出典の段落はなく、よくある質問の税金の答えは新しい文言（Issue #10）', async ({
+  page,
+}) => {
+  await openWith(page, sample('old'), 'faq');
+  await expect(page.locator('footer')).not.toContainText('金利の初期値と地域別の利回り');
+  await expect(page.locator('#s-faq')).toContainText(
+    'どの名義でも概算です。2026年分・2027年分の制度をもとにした仮の値です。',
+  );
+  await expect(page.locator('#s-faq')).not.toContainText('税理士の確認前');
 });

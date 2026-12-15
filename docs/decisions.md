@@ -2,6 +2,22 @@
 
 設計書・計画と違う判断や、計画の決定ゲート（D-xx）で決まったことを、新しいものから順に書く。
 
+## DEC-014 2026-12-15 デプロイを Cloudflare の Workers Builds（GitHub 連携）に切り替える（DEC-013 のデプロイの方法を変更）
+- ユーザーの指示で、main に push するたびに **Cloudflare が自分でビルドしてデプロイする** 形にした。GitHub Actions の `deploy.yml` は消した（二重のデプロイを避ける）。
+- **Cloudflare 側の設定**（ダッシュボードの Workers & Pages → `wit-landlord` → Settings → Builds。GitHub との接続はユーザーが行う）:
+  - リポジトリ `WitHub-Project/Wit-LANDLORD`、ブランチ `main`
+  - Root directory: `apps/web`（`wrangler.jsonc` の name `wit-landlord` とダッシュボードの Worker 名が同じでないとビルドが失敗する）
+  - Build command: `pnpm -w run check && pnpm run build`（lint・型・単体テストが通らなければビルドしない）
+  - Deploy command: `npx wrangler deploy`（既定のまま。`apps/web` の開発用依存の wrangler を使う）
+  - Branch control: 本番のブランチは `main`。「Enable Preview Builds」のチェックを外し、main 以外（Dependabot などの PR のブランチ）ではビルドしない
+  - Build variables: **何も設定しない**。とくに `VITE_COLLECT_URL`・`VITE_CONTACT_URL`・`VITE_AD_ORIGIN`・`VITE_CONTACT_EMAIL` を入れると外部送信が始まるので入れない（DEC-004・DEC-013）
+  - Node は Cloudflare のビルド環境の既定（24 系）、pnpm はリポジトリ直下の `packageManager`（corepack）で決まる。依存は自動で入る
+- **検査が落ちたときにデプロイされないこと**: Cloudflare の文書には、ビルドコマンドが失敗したら Deploy command を動かさない、とは書かれていない。ただ `dist/` はコミットしないので、検査が落ちると `dist` ができず、`wrangler deploy` は「assets.directory がない」で失敗する（手元で確認）。
+- **初回のビルドで確かめること**（文書に書かれていないもの）: Root directory が `apps/web` のとき、リポジトリ直下の `pnpm-lock.yaml` でワークスペース全体の依存が入るか。入らなければ、Build variables に `SKIP_DEPENDENCY_INSTALL=1` を入れ、Build command を `cd ../.. && pnpm install --frozen-lockfile && pnpm run check && pnpm --filter @ooya/web build` に変えて、ここを直す。
+- **トークン**: デプロイ用の API トークンは Cloudflare が作って持つ。GitHub の Secrets（`CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID`）は要らなくなった。
+- **失ったもの**: これまでの「main の CI（E2E を含む）が通ったら公開」という条件はなくなった。ビルドコマンドで lint・型・単体テストは通るが、E2E（Playwright）は Cloudflare では走らないので、E2E が落ちても公開される。GitHub の CI は今までどおり走るので、落ちたら直して push しなおす。
+- 計画 T5-08 の「PR ごとのプレビュー」「本番は手動承認」「ロールバックの手順」はまだ入れていない（ロールバックはダッシュボードの Deployments から前の版に戻せる）。
+
 ## DEC-013 2026-12-15 公開先を Cloudflare Workers（landlord.withub.jp）に移す（D-02 の本体ドメインを決定）
 - ユーザーの指示で、本体を `https://landlord.withub.jp/`（withub.jp のサブドメイン。Workers のカスタムドメイン）で公開する。D-02 のうち本体のドメインはこれで決定。広告用のドメインは未決のまま。
 - **出す範囲は画面だけ**（2026-12-15 ユーザーが選択）。GitHub Pages 版と同じビルドを Workers の Static Assets で配る（`apps/web/wrangler.jsonc`。Worker のコードは持たない）。解析 `/collect`・お問い合わせ `/contact`・広告は、これまでどおり送り先を設定しないので動かず、通信もしない。外部送信の先は増えないので、設計書・CSP・「外部送信について」は変えない。`apps/worker` はデプロイしない（D-04・D-06 が決まったら、assets を持たせて同じ名前で出しかえる）。
@@ -10,7 +26,7 @@
 - **GitHub Pages は止める**（ユーザーの指示）。`pages.yml` を `deploy.yml` に置きかえ、Cloudflare 版が動くのを確かめてから Pages の公開を外す。
 - ゾーンの設定（P-06: Rocket Loader・Email Address Obfuscation など、ページにスクリプトを差しこむ機能）は、公開後に配られた index.html がビルドと同じかどうかで確かめる。確かめるときは、ブラウザの User-Agent を付けて取る（付けないと差しこまれないことがある）。
 - **初回のデプロイ（2026-12-15）**: 手元から `wrangler deploy` で出し、`https://landlord.withub.jp/` が 200 で返り、ヘッダー（CSP・HSTS など）が付くのを確かめた。ただし、ブラウザで開くと Cloudflare Web Analytics のビーコン（`static.cloudflareinsights.com` のスクリプト）が index.html に差しこまれていた。CSP が読みこみを止めるので送信は起きないが、P-06 の確認は不合格。CSP に許可を足すのではなく、Cloudflare 側で Web Analytics の自動差しこみを切る（ユーザーが行う）。切ったら、User-Agent を付けて取った index.html がビルドと同じかをもう一度確かめる。
-- GitHub Actions からの自動デプロイは、`CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID` が Secrets に登録されるまで、デプロイを飛ばして警告を出す。
+- GitHub Actions からの自動デプロイは、`CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID` が Secrets に登録されるまで、デプロイを飛ばして警告を出す。→ DEC-014 で Workers Builds に切り替え、`deploy.yml` は消した。
 
 ## DEC-012 2026-12-15 Issue #10（修正2）: ヘッダーの高さ・昼の配色・フッターの出典・文言・大きな出費の「その他」
 - ユーザーの Issue #10 の指示で、次のように変えた。設計書もあわせて書きかえた。

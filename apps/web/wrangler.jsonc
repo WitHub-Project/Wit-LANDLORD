@@ -1,7 +1,8 @@
 // 画面だけを Cloudflare Workers（Static Assets）で配る設定（DEC-013）。
+// main に push すると Cloudflare の Workers Builds が、この apps/web をルートにビルドしてデプロイする（DEC-014）。
 // Worker のコードは持たない。/collect・/contact はまだ動かさない（apps/worker は別。D-04・D-06 が決まったら移す）。
 // ヘッダー（CSP など）は、ビルドで作る dist/_headers で付ける。
-// アカウント ID・トークンはここに書かない（GitHub の Secrets に置く）。
+// アカウント ID・トークンはここに書かない（デプロイ用トークンは Workers Builds が Cloudflare 側で持つ）。
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "wit-landlord",

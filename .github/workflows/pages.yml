@@ -36,7 +36,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # GitHub Pages 版は、解析・お問い合わせ・広告の送り先を設定しない（DEC-004）
       - run: pnpm build
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/web/dist

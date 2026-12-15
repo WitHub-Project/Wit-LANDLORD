@@ -17,6 +17,7 @@
 | `reference/prototype/index.html` | 大家さんになる前に.html | 2026-12-12 受け取り | 無変更でコピー（改行は LF のまま。`.gitattributes` で変換しない設定） |
 | `assets/brand/wit-landlord-logo.jpg` | IMG_1899.JPG | 2026-12-12 受け取り | 無変更でコピー（1024×1024 の JPG。ベクター形式の原本は計画の D-10） |
 | `assets/brand/wit-landlord-logo.png` | IMG_3609.png | 2026-12-13 受け取り（Issue #8） | 無変更でコピー（2000×2000、背景が透明の PNG）。画面用の `apps/web/public/logo.png` は、これを切り抜いて高さ 96px に縮めたもの |
+| `assets/brand/wit-landlord-logo-icon.png` | 12BAF2E9-C90F-4401-B21C-9236AB00C564.png | 2026-12-15 受け取り | 無変更でコピー（2720×1530、背景が透明の PNG。「Wit」の下に「LANDLORD」を置いた形）。`apps/web/public/favicon.png`（64×64）と `apple-touch-icon.png`（180×180）は、これを切り抜いて白地の正方形に置き、縮めたもの |
 
 ## 同一性の確認用ハッシュ（SHA-256）
 
@@ -25,6 +26,7 @@
 | `reference/prototype/index.html` | `d32f8a2a5794c4ead1101f160bc6c6413135cea7ebce30a9b52a3f8c08408453` |
 | `assets/brand/wit-landlord-logo.jpg` | `969740f8ae569a939eb8da09039b458356da9af89dbfbdcbd09e1701dcd86a8a` |
 | `assets/brand/wit-landlord-logo.png` | `5845ca183b47c25b47bccb5578ab5df4a0ff0b12a85fdd6260d781dd35889b76` |
+| `assets/brand/wit-landlord-logo-icon.png` | `d7fe87dbc00998c6cf266621cf41237550cbe79d966381462855da1f49535891` |
 | `docs/source/img/system.png` | `ad69a831ae244949aa66fc58b769422c117a82762c611fd489135de3a37b201b` |
 
 ## メモ

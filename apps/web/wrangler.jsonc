@@ -1,0 +1,15 @@
+// 画面だけを Cloudflare Workers（Static Assets）で配る設定（DEC-013）。
+// Worker のコードは持たない。/collect・/contact はまだ動かさない（apps/worker は別。D-04・D-06 が決まったら移す）。
+// ヘッダー（CSP など）は、ビルドで作る dist/_headers で付ける。
+// アカウント ID・トークンはここに書かない（GitHub の Secrets に置く）。
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "wit-landlord",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+  },
+  "routes": [{ "pattern": "landlord.withub.jp", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+}

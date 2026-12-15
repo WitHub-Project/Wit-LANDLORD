@@ -1,4 +1,4 @@
-// Cloudflare Worker の入口。まだデプロイしていない（GitHub Pages 版は送り先を持たない。DEC-004）
+// Cloudflare Worker の入口。まだデプロイしていない（公開版は画面だけで、送り先を持たない。DEC-013）
 import { EmailMessage } from 'cloudflare:email';
 import type { ContactInput } from '@ooya/schema';
 import { handle } from './app';

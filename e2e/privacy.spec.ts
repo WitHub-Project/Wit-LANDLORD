@@ -29,7 +29,7 @@ async function useWholeTool(page: Page) {
   await page.locator('#adv label.chk input').first().check();
 }
 
-test('最後まで使っても、外へ出る通信は書体の取得だけ（GitHub Pages 版） @cross', async ({ page }) => {
+test('最後まで使っても、外へ出る通信は書体の取得だけ（公開版） @cross', async ({ page }) => {
   const reqs = record(page);
   await openWith(page, sample('sales'), 'why');
   await useWholeTool(page);
@@ -87,7 +87,7 @@ test('CSP が、許していない外部スクリプトと通信を止める', a
   expect(result).toContain('script-blocked');
 });
 
-test('「外部送信について」が、実際の送信先と一致する（GitHub Pages 版）', async ({ page }) => {
+test('「外部送信について」が、実際の送信先と一致する（公開版）', async ({ page }) => {
   await openWith(page, sample('old'), 'external');
   const table = page.locator('#s-external table').first();
   await expect(table.locator('tbody tr')).toHaveCount(1);

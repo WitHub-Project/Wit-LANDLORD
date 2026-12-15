@@ -1,4 +1,4 @@
-// まだデプロイしていない。デプロイの前に、送り先・CSP・「外部送信について」を同時に変えること（CLAUDE.md）
+// まだデプロイしていない（公開版は apps/web/wrangler.jsonc で画面だけを配る。DEC-013）。デプロイの前に、送り先・CSP・「外部送信について」を同時に変えること（CLAUDE.md）
 {
   "name": "ooya-worker",
   "main": "src/index.ts",

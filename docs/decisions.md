@@ -2,6 +2,14 @@
 
 設計書・計画と違う判断や、計画の決定ゲート（D-xx）で決まったことを、新しいものから順に書く。
 
+## DEC-013 2026-12-15 公開先を Cloudflare Workers（landlord.withub.jp）に移す（D-02 の本体ドメインを決定）
+- ユーザーの指示で、本体を `https://landlord.withub.jp/`（withub.jp のサブドメイン。Workers のカスタムドメイン）で公開する。D-02 のうち本体のドメインはこれで決定。広告用のドメインは未決のまま。
+- **出す範囲は画面だけ**（2026-12-15 ユーザーが選択）。GitHub Pages 版と同じビルドを Workers の Static Assets で配る（`apps/web/wrangler.jsonc`。Worker のコードは持たない）。解析 `/collect`・お問い合わせ `/contact`・広告は、これまでどおり送り先を設定しないので動かず、通信もしない。外部送信の先は増えないので、設計書・CSP・「外部送信について」は変えない。`apps/worker` はデプロイしない（D-04・D-06 が決まったら、assets を持たせて同じ名前で出しかえる）。
+- **ヘッダー**: CSP（meta では使えない `frame-ancestors 'none'` を含む）・HSTS などを `dist/_headers` で付ける。Workers では index.html を `/` で配るので、`Cache-Control: no-cache` を `/` にも付けた。meta の CSP も残す。
+- **デプロイ**: GitHub Actions（`.github/workflows/deploy.yml`）が、main の CI が通ったら `wrangler deploy` する（2026-12-15 ユーザーが「GitHub から自動で」を選択）。`workers.dev` とプレビュー URL は使わない。Cloudflare の API トークンとアカウント ID は GitHub の Secrets（`CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID`）に置き、リポジトリには書かない（D-03 の一部）。計画 T5-08 の「PR ごとのプレビュー」と「本番は手動承認」はまだ入れていない（承認が要るなら GitHub の environment `production` に承認者を設定する）。
+- **GitHub Pages は止める**（ユーザーの指示）。`pages.yml` を `deploy.yml` に置きかえ、Cloudflare 版が動くのを確かめてから Pages の公開を外す。
+- ゾーンの設定（P-06: Rocket Loader・Email Address Obfuscation など、ページにスクリプトを差しこむ機能）は、公開後に配られた index.html がビルドと同じかどうかで確かめる。
+
 ## DEC-012 2026-12-15 Issue #10（修正2）: ヘッダーの高さ・昼の配色・フッターの出典・文言・大きな出費の「その他」
 - ユーザーの Issue #10 の指示で、次のように変えた。設計書もあわせて書きかえた。
   - **ヘッダーの高さ**: 上に固定するヘッダー（サイト名とロゴの行＋手順バー）を以前の1.5倍にした（PC 98px → 147px、スマホ 89px → 134px）。サイト名の文字は PC 23px → 30px、スマホ 18px → 幅に合わせて 18〜22px（幅360pxでもロゴと並べて横にはみ出さない大きさ）。ロゴは PC 32px → 44px（スマホは 25px のまま）。手順バーのボタンも少し高くした（PC 40px → 46px、スマホ 40px → 52px）。見出しへ移るときの上の余白（scroll-padding-top）もあわせて広げた。

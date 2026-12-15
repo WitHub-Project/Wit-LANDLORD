@@ -1,4 +1,4 @@
-// 広告の枠のページを dist に置く。まだ使っていない（GitHub Pages 版は広告を出さない。DEC-004）
+// 広告の枠のページを dist に置く。まだ使っていない（公開版は広告を出さない。DEC-004・DEC-013）
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

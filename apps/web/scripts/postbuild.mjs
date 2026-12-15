@@ -1,6 +1,6 @@
 // ビルド後に、index.html に埋め込まれたスクリプトとスタイルの SHA-256 を計算し、
-// Content-Security-Policy を meta として書き込む（GitHub Pages はヘッダーを付けられないため。DEC-004）。
-// Cloudflare などヘッダーを付けられる配信先のために、同じ内容の _headers も出力する。
+// Content-Security-Policy を meta として書き込む（ヘッダーを付けられない配信先でも効くように。DEC-004）。
+// Cloudflare で配るときは、同じ内容（meta では使えない frame-ancestors も含む）を _headers で付ける（DEC-013）。
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -44,6 +44,9 @@ const headers = [
   '  Referrer-Policy: strict-origin',
   '  Cross-Origin-Opener-Policy: same-origin',
   '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  // Cloudflare では index.html を「/」で配るので、両方に付ける
+  '/',
+  '  Cache-Control: no-cache',
   '/index.html',
   '  Cache-Control: no-cache',
   '',

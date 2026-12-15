@@ -1,5 +1,5 @@
 // ビルド時の設定（DEC-003）。空なら、その機能は動かず、通信もしない。
-// GitHub Pages 版ではどれも設定しない（DEC-004）。
+// 公開版（Cloudflare。以前は GitHub Pages）ではどれも設定しない（DEC-004・DEC-013）。
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 

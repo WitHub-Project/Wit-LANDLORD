@@ -1,19 +1,20 @@
 /* 試作版の CSS（prototype.css）に足したもの。試作版の style 属性を、CSP を緩めずに済むようクラスに置きかえた */
 /* 夜の配色（Issue #8）: 真っ黒と真っ白の差をやわらげ、目が疲れにくい色にする。判定の色は試作版のまま */
+/* 昼の配色（Issue #10）: 真っ白はまぶしいので、少し温かみのある生成り色にする */
 :root {
-  --bg: light-dark(#fff, #1f2329);
+  --bg: light-dark(#f5f3ee, #1f2329);
   --ink: light-dark(#1c2129, #e1e4e8);
   --sub: light-dark(#545c68, #aab2bd);
   --wall: light-dark(#1c2129, #b8bfc9);
   --line: light-dark(#d5d9de, #3e4550);
-  --soft: light-dark(#f3f4f2, #272c33);
+  --soft: light-dark(#ebe8e1, #272c33);
 }
 /* 本文の文字を少し太くする（Issue #8。いちばん細い 400 を 500 に） */
 body {
   font-weight: 500;
 }
 html {
-  scroll-padding-top: 116px;
+  scroll-padding-top: 166px;
 }
 .lead-w {
   max-width: 42em;
@@ -51,8 +52,17 @@ html {
   top: 8px;
 }
 /* ヘッダー: 左にサイト名、右に Wit LANDLORD のロゴ（押すとホーム＝背景へ）。手順バーと一緒に、どの画面でも上に固定 */
+/* 高さは Issue #10 で 1.5 倍に（PC 98px → 147px、スマホ 89px → 134px） */
+.top {
+  padding-top: 16px;
+}
 .brand {
   align-items: center;
+  min-height: 65px;
+  margin-bottom: 12px;
+}
+.top .halls a {
+  line-height: 46px;
 }
 .brand a {
   text-decoration: none;
@@ -67,7 +77,7 @@ html {
   flex-wrap: wrap;
 }
 .brand .brand-l b {
-  font-size: 23px;
+  font-size: 30px;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -78,7 +88,7 @@ html {
 }
 .brand-logo img {
   display: block;
-  height: 32px;
+  height: 44px;
   width: auto;
 }
 .next {
@@ -282,10 +292,20 @@ html {
 }
 @media (max-width: 600px) {
   html {
-    scroll-padding-top: 96px;
+    scroll-padding-top: 141px;
   }
+  .top {
+    padding-top: 14px;
+  }
+  .brand {
+    min-height: 50px;
+  }
+  .top .halls a {
+    line-height: 52px;
+  }
+  /* 幅360pxでも、ロゴと並べて横にはみ出さない大きさ */
   .brand .brand-l b {
-    font-size: 18px;
+    font-size: clamp(18px, 5.2vw, 22px);
   }
   .brand-logo img {
     height: 25px;

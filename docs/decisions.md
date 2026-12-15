@@ -8,7 +8,9 @@
 - **ヘッダー**: CSP（meta では使えない `frame-ancestors 'none'` を含む）・HSTS などを `dist/_headers` で付ける。Workers では index.html を `/` で配るので、`Cache-Control: no-cache` を `/` にも付けた。meta の CSP も残す。
 - **デプロイ**: GitHub Actions（`.github/workflows/deploy.yml`）が、main の CI が通ったら `wrangler deploy` する（2026-12-15 ユーザーが「GitHub から自動で」を選択）。`workers.dev` とプレビュー URL は使わない。Cloudflare の API トークンとアカウント ID は GitHub の Secrets（`CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID`）に置き、リポジトリには書かない（D-03 の一部）。計画 T5-08 の「PR ごとのプレビュー」と「本番は手動承認」はまだ入れていない（承認が要るなら GitHub の environment `production` に承認者を設定する）。
 - **GitHub Pages は止める**（ユーザーの指示）。`pages.yml` を `deploy.yml` に置きかえ、Cloudflare 版が動くのを確かめてから Pages の公開を外す。
-- ゾーンの設定（P-06: Rocket Loader・Email Address Obfuscation など、ページにスクリプトを差しこむ機能）は、公開後に配られた index.html がビルドと同じかどうかで確かめる。
+- ゾーンの設定（P-06: Rocket Loader・Email Address Obfuscation など、ページにスクリプトを差しこむ機能）は、公開後に配られた index.html がビルドと同じかどうかで確かめる。確かめるときは、ブラウザの User-Agent を付けて取る（付けないと差しこまれないことがある）。
+- **初回のデプロイ（2026-12-15）**: 手元から `wrangler deploy` で出し、`https://landlord.withub.jp/` が 200 で返り、ヘッダー（CSP・HSTS など）が付くのを確かめた。ただし、ブラウザで開くと Cloudflare Web Analytics のビーコン（`static.cloudflareinsights.com` のスクリプト）が index.html に差しこまれていた。CSP が読みこみを止めるので送信は起きないが、P-06 の確認は不合格。CSP に許可を足すのではなく、Cloudflare 側で Web Analytics の自動差しこみを切る（ユーザーが行う）。切ったら、User-Agent を付けて取った index.html がビルドと同じかをもう一度確かめる。
+- GitHub Actions からの自動デプロイは、`CLOUDFLARE_API_TOKEN`・`CLOUDFLARE_ACCOUNT_ID` が Secrets に登録されるまで、デプロイを飛ばして警告を出す。
 
 ## DEC-012 2026-12-15 Issue #10（修正2）: ヘッダーの高さ・昼の配色・フッターの出典・文言・大きな出費の「その他」
 - ユーザーの Issue #10 の指示で、次のように変えた。設計書もあわせて書きかえた。

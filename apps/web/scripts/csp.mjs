@@ -9,8 +9,13 @@ const originOf = (u) => {
   return x.origin;
 };
 
+// 送り先が応答をほかのオリジンへ転送するとき、その転送先も許す。
+// Google Apps Script のウェブアプリは、POST の応答を script.googleusercontent.com へ転送する（DEC-017）。
+const REDIRECTS = { 'https://script.google.com': ['https://script.googleusercontent.com'] };
+
 export function buildCsp({ scriptHashes, styleHashes, collectUrl, contactUrl, adOrigin }) {
-  const connect = [...new Set([originOf(collectUrl), originOf(contactUrl)].filter(Boolean))];
+  const origins = [originOf(collectUrl), originOf(contactUrl)].filter(Boolean);
+  const connect = [...new Set(origins.flatMap((o) => [o, ...(REDIRECTS[o] ?? [])]))];
   const frame = adOrigin ? [originOf(adOrigin)] : [];
   const common = [
     "default-src 'none'",

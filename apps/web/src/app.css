@@ -140,6 +140,14 @@ html {
   fill: var(--red);
 }
 /* お問い合わせ */
+/* お問い合わせの注意書き（ホームページのフォームと同じ項目。DEC-017） */
+.cnotes {
+  margin: 0.5em 0 1em;
+  padding-left: 1.3em;
+}
+.cnotes li + li {
+  margin-top: 0.2em;
+}
 .cform fieldset {
   border: 0;
   padding: 0;

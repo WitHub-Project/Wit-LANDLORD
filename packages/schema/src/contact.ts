@@ -4,7 +4,8 @@
 export const CONTACT_KINDS = ['使い方', '計算や判定について', '不具合', '掲載・取材', 'その他'] as const;
 export type ContactKind = (typeof CONTACT_KINDS)[number];
 
-export const CONTACT_LIMITS = { name: 50, email: 254, body: 2000 } as const;
+// メールアドレスの上限は、ホームページと共用の窓口（Apps Script）に合わせて200字（DEC-017）
+export const CONTACT_LIMITS = { name: 50, email: 200, body: 2000 } as const;
 
 export interface ContactInput {
   name: string;
@@ -50,7 +51,9 @@ export function validateContact(input: unknown): ContactCheck {
   const email = str(o.email).trim();
   const body = str(o.body).replace(/\r\n?/g, '\n').trim();
   const kind = o.kind;
+  // お名前は必須（ニックネーム可）。共用の窓口（Apps Script）が名前のない送信を受け付けないため（DEC-017）
   if (o.name !== undefined && typeof o.name !== 'string') errors.name = 'お名前を読み取れませんでした';
+  else if (!name) errors.name = 'お名前（ニックネームでもかまいません）を入れてください';
   else if (charCount(name) > CONTACT_LIMITS.name) errors.name = `お名前は${CONTACT_LIMITS.name}字までです`;
   else if (LINE_RE.test(name)) errors.name = 'お名前に使えない文字があります';
   if (!email) errors.email = 'メールアドレスを入れてください';

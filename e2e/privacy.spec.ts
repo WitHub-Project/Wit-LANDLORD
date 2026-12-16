@@ -52,7 +52,8 @@ test('CSP が、許していない外部スクリプトと通信を止める', a
   await openWith(page, sample('old'), 'why');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("default-src 'none'");
-  expect(csp).toContain("connect-src 'none'");
+  // 通信を許すのは、お問い合わせの送り先（Apps Script と、その応答の転送先）だけ（DEC-017）
+  expect(csp).toContain('connect-src https://script.google.com https://script.googleusercontent.com;');
   expect(csp).toContain("require-trusted-types-for 'script'");
   const result = await page.evaluate(async () => {
     const out: string[] = [];
@@ -90,19 +91,78 @@ test('CSP が、許していない外部スクリプトと通信を止める', a
 test('「外部送信について」が、実際の送信先と一致する（公開版）', async ({ page }) => {
   await openWith(page, sample('old'), 'external');
   const table = page.locator('#s-external table').first();
-  await expect(table.locator('tbody tr')).toHaveCount(1);
+  await expect(table.locator('tbody tr')).toHaveCount(2);
   await expect(table).toContainText('Google Fonts');
-  await expect(page.locator('#s-external')).toContainText(
-    'アクセス解析・広告・お問い合わせの送信は、いまは行っていません',
-  );
+  await expect(table).toContainText('Google Apps Script');
+  await expect(page.locator('#s-external')).toContainText('アクセス解析・広告は、いまは行っていません');
+  await openWith(page, sample('old'), 'privacy');
+  await expect(page.locator('#s-privacy')).toContainText('Google スプレッドシートに記録');
 });
 
-test('お問い合わせ: 送り先がない版では「準備中」と示し、送れない', async ({ page }) => {
+// 公開版のお問い合わせは、ホームページ（withub.jp）と共用の Google Apps Script に送る（DEC-017）。
+// テストでは送り先をまねて、本物には送らない。
+const GAS = 'https://script.google.com/macros/s/**';
+const gasReply = (data: unknown) => ({
+  status: 200,
+  contentType: 'application/json',
+  headers: { 'access-control-allow-origin': '*' },
+  body: JSON.stringify(data),
+});
+
+async function fillContact(page: Page, kind: string, body: string) {
+  await page.locator('#c-name').fill('たろう');
+  await page.locator('#c-email').fill('taro@example.com');
+  await page.locator('#c-kind').selectOption(kind);
+  await page.locator('#c-body').fill(body);
+  await page.locator('#c-agree').check();
+}
+
+test('お問い合わせ（公開版）: 注意書きに投資判断・税務だけを書き、医療・介護は書かない', async ({ page }) => {
   await openWith(page, sample('old'), 'contact');
-  await expect(page.locator('#s-contact')).toContainText('お問い合わせの受け付けは準備中です');
-  await expect(page.locator('#c-email')).toBeDisabled();
-  await page.locator('#s-contact > p.row button', { hasText: '戻る' }).click();
-  await expect(page.locator('#s-why, #s-result').first()).toBeVisible();
+  const s = page.locator('#s-contact');
+  await expect(s).toContainText('このサイトでは、投資判断・税務に関する個別のご相談にはお答えできません。');
+  await expect(s).not.toContainText('医療');
+  await expect(s).not.toContainText('介護');
+  await expect(s).not.toContainText('準備中');
+  await expect(page.locator('#c-email')).toBeEnabled();
+});
+
+test('お問い合わせ（公開版）: ホームページと同じ形で送り、判定ツールの入力は含めない @cross', async ({
+  page,
+}) => {
+  let body = '';
+  await page.route(GAS, async (route) => {
+    body = route.request().postData() ?? '';
+    await route.fulfill(gasReply({ ok: true }));
+  });
+  await openWith(page, { ...sample('sales'), savings: CANARY_NUM, memo: CANARY_WORD }, 'contact');
+  await page.locator('button[type="submit"]').click();
+  await expect(page.locator('#e-name')).toBeVisible();
+  await fillContact(page, '使い方', '使い方を教えてください');
+  await page.locator('button[type="submit"]').click();
+  await expect(page.locator('#s-contact')).toContainText('お問い合わせを受け付けました');
+  await expect(page.locator('#c-body')).toHaveValue('');
+  const sent = new URLSearchParams(body);
+  expect([...sent.keys()].sort()).toEqual(['_gotcha', 'email', 'message', 'name', 'topic']);
+  expect(sent.get('name')).toBe('たろう');
+  expect(sent.get('email')).toBe('taro@example.com');
+  // どのサイトからのお問い合わせかが、記録と通知メールでわかる
+  expect(sent.get('topic')).toBe('大家さんになる前に：使い方');
+  expect(sent.get('message')).toBe('使い方を教えてください');
+  expect(sent.get('_gotcha')).toBe('');
+  expect(body).not.toContain(CANARY_NUM);
+  expect(body).not.toContain(encodeURIComponent(CANARY_WORD));
+  expect(body).not.toContain(CANARY_WORD);
+});
+
+test('お問い合わせ（公開版）: 受信側が断ったら、書いた内容を残して「もう一度送る」を出す', async ({ page }) => {
+  await page.route(GAS, (route) => route.fulfill(gasReply({ ok: false, error: 'too_many_requests' })));
+  await openWith(page, sample('old'), 'contact');
+  await fillContact(page, '不具合', '表示がおかしいです');
+  await page.locator('button[type="submit"]').click();
+  await expect(page.locator('#s-contact [role="alert"]')).toContainText('送信できませんでした');
+  await expect(page.locator('#c-body')).toHaveValue('表示がおかしいです');
+  await expect(page.locator('button[type="submit"]')).toHaveText('もう一度送る');
 });
 
 test.describe('解析とお問い合わせを有効にした版', () => {
@@ -148,6 +208,7 @@ test.describe('解析とお問い合わせを有効にした版', () => {
     await openWith(page, { ...sample('sales'), savings: CANARY_NUM, memo: CANARY_WORD }, 'contact');
     await page.locator('#c-send, button[type="submit"]').click();
     await expect(page.locator('#e-email')).toBeVisible();
+    await page.locator('#c-name').fill('たろう');
     await page.locator('#c-email').fill('taro@example.com');
     await page.locator('#c-kind').selectOption('使い方');
     await page.locator('#c-body').fill('使い方を教えてください');
@@ -165,6 +226,7 @@ test.describe('解析とお問い合わせを有効にした版', () => {
     await page.route('**/collect', (r) => r.fulfill({ status: 204 }));
     await page.route('**/contact', (r) => r.fulfill({ status: 500, body: 'x' }));
     await openWith(page, sample('old'), 'contact');
+    await page.locator('#c-name').fill('たろう');
     await page.locator('#c-email').fill('taro@example.com');
     await page.locator('#c-kind').selectOption('不具合');
     await page.locator('#c-body').fill('表示がおかしいです');

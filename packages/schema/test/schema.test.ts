@@ -68,7 +68,17 @@ describe('validateContact', () => {
       expect(r.value.email).toBe('taro@example.com');
     }
   });
-  it('名前は任意', () => expect(validateContact({ ...good, name: '' }).ok).toBe(true));
+  it('名前は必須（空白だけも不可）', () => {
+    expect(validateContact({ ...good, name: '' }).ok).toBe(false);
+    expect(validateContact({ ...good, name: '   ' }).ok).toBe(false);
+    expect(validateContact({ ...good, name: 'たろう' }).ok).toBe(true);
+  });
+  it('メールアドレスは200字まで', () => {
+    const mail = (n: number) => `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(n)}.jp`;
+    expect(mail(4)).toHaveLength(200);
+    expect(validateContact({ ...good, email: mail(4) }).ok).toBe(true);
+    expect(validateContact({ ...good, email: mail(5) }).ok).toBe(false);
+  });
   it('ハニーポットに何か入っていたら bot', () => {
     const r = validateContact({ ...good, hp: 'http://spam' });
     expect(r.ok && r.bot).toBe(true);

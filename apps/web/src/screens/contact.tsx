@@ -53,6 +53,15 @@ export function Contact({ back }: { back: () => void }) {
         物件や家計の数字を書かなくても回答できます。判定ツールに入れた内容は、このフォームには自動で入りません。
       </p>
       <p class="sm">ワンルームマンションの販売など、営業のご連絡には使わないでください。</p>
+      <ul class="sm sub cnotes">
+        <li>
+          内容を確認のうえ、必要に応じてご入力のメールアドレスへご返信します。返信までお時間をいただく場合があります。
+        </li>
+        <li>このサイトでは、投資判断・税務に関する個別のご相談にはお答えできません。</li>
+        <li>
+          ご入力いただいた情報は<a href="#privacy">プライバシーポリシー</a>に従って取り扱います。
+        </li>
+      </ul>
       {!enabled ? (
         <div class="note" role="status">
           <b>お問い合わせの受け付けは準備中です。</b>
@@ -62,10 +71,14 @@ export function Contact({ back }: { back: () => void }) {
       {phase === 'done' ? (
         <div class="note ok" role="status">
           <b>送信しました。</b>
-          <p>
-            受付番号は <span class="nw receipt">{receipt}</span> です。{config.replyDays}
-            営業日以内に返信します。
-          </p>
+          {receipt ? (
+            <p>
+              受付番号は <span class="nw receipt">{receipt}</span> です。{config.replyDays}
+              営業日以内に返信します。
+            </p>
+          ) : (
+            <p>お問い合わせを受け付けました。内容を確認のうえ、必要に応じてご連絡いたします。</p>
+          )}
         </div>
       ) : null}
       {phase === 'failed' ? (
@@ -81,13 +94,15 @@ export function Contact({ back }: { back: () => void }) {
         <fieldset disabled={!enabled}>
           <legend class="vh">お問い合わせの内容</legend>
           <div class="f">
-            <label htmlFor="c-name">お名前（任意）</label>
+            <label htmlFor="c-name">お名前（ニックネーム可・必須）</label>
             <input
               id="c-name"
               autoComplete="name"
+              required
               maxLength={CONTACT_LIMITS.name}
               value={v.name}
               onInput={upd('name')}
+              aria-invalid={!!errors.name}
               aria-describedby={errors.name ? 'e-name' : undefined}
             />
             {err('name')}
@@ -99,6 +114,7 @@ export function Contact({ back }: { back: () => void }) {
               type="email"
               autoComplete="email"
               required
+              maxLength={CONTACT_LIMITS.email}
               value={v.email}
               onInput={upd('email')}
               aria-invalid={!!errors.email}

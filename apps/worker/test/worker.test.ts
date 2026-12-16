@@ -30,7 +30,7 @@ const post = (path: string, body: unknown, headers: Record<string, string> = {})
 
 const CID = '3b241101-e2bb-4255-8caf-4136c566a962';
 const goodContact = {
-  name: '',
+  name: '大家 太郎',
   email: 'taro@example.com',
   kind: '使い方',
   body: '使い方を教えて',

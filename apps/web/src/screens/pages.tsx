@@ -3,7 +3,7 @@
 import { COMMON_FIELDS_DOC, EVENT_DOCS } from '@ooya/schema';
 import { config } from '../config';
 import { analyticsEnabled } from '../net/analytics';
-import { contactEnabled } from '../net/contact';
+import { contactEnabled, isAppsScript } from '../net/contact';
 import { ScreenHeading } from '../ui';
 
 export function BackRow({ back }: { back: () => void }) {
@@ -20,6 +20,7 @@ export function External({ back }: { back: () => void }) {
   const a = analyticsEnabled();
   const ad = config.adOrigin !== '';
   const c = contactEnabled();
+  const gas = isAppsScript(config.contactUrl);
   return (
     <section class="st doc" id="s-external">
       <ScreenHeading>外部送信について</ScreenHeading>
@@ -63,7 +64,19 @@ export function External({ back }: { back: () => void }) {
                 <td>広告を表示し、サイトの運営費をまかなうため</td>
               </tr>
             ) : null}
-            {c ? (
+            {c && gas ? (
+              <tr>
+                <td>
+                  Google Apps Script（Google LLC）。ホームページ「Wit-Hub」（withub.jp）と共用のお問い合わせ窓口で、運営者が管理する
+                  Google スプレッドシートに記録します
+                </td>
+                <td>
+                  お問い合わせのフォームに書いた内容だけ（お名前・メールアドレス・種類・内容。送信ボタンを押したとき）と、通信に必ず付く情報（IPアドレスなど）
+                </td>
+                <td>お問い合わせを記録し、返信するため</td>
+              </tr>
+            ) : null}
+            {c && !gas ? (
               <tr>
                 <td>このサイトのお問い合わせ窓口（/contact）</td>
                 <td>お問い合わせのフォームに書いた内容だけ（送信ボタンを押したとき）</td>
@@ -152,7 +165,19 @@ export function Privacy({ back }: { back: () => void }) {
         <a href="#external">外部送信について</a>のページに、送信先・送る情報・目的をまとめています。
       </p>
       <h3 class="blk-s">お問い合わせで受け取る情報</h3>
-      {c ? (
+      {c && isAppsScript(config.contactUrl) ? (
+        <ul>
+          <li>受け取るもの：お名前（ニックネーム可）、メールアドレス、お問い合わせの種類、内容</li>
+          <li>
+            使い道：お問い合わせへの回答と、必要なご連絡のためだけに使います。ほかの目的には使わず、第三者に渡しません（法令にもとづく場合を除く）
+          </li>
+          <li>
+            記録のしかた：フォームの送信内容は、Google LLC が提供する Google Apps Script
+            を通じて、運営者が管理する Google スプレッドシートに記録し、あわせて運営者あてに通知メールとして送ります（ホームページ「Wit-Hub」のお問い合わせと同じ窓口です）
+          </li>
+          <li>保管期間：目的を果たしたあと、適切に削除します</li>
+        </ul>
+      ) : c ? (
         <ul>
           <li>受け取るもの：お名前（任意）、メールアドレス、お問い合わせの種類、内容</li>
           <li>

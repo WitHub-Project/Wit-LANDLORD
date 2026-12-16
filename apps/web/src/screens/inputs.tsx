@@ -49,6 +49,9 @@ export function Why({ s }: { s: State }) {
       <p class="sub lead-w">
         同じ物件でも、買う理由がちがえば答えは変わります。まず、いちばん近い部屋を選んでください。
       </p>
+      <p class="sub lead-w">
+        入力した家計や年収などの機微なデータは一切サーバーへ送信せず、ブラウザ内のみで完結して計算します。
+      </p>
       <div class="plan" id="plan">
         {BG.map((b, i) => (
           <button

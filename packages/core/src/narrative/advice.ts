@@ -350,7 +350,7 @@ export function copyText(d: Norm, j: JudgeResult, tips: Tip[]): string {
 
 /** 逆算の見出し */
 export const leverHeading = (v: JudgeResult['v']) =>
-  v === 'go' ? 'どこまで悪くなっても、赤字にならないか' : 'ここを変えれば「適正」に届く';
+  v === 'go' ? '赤字にならない、ボーダーラインは？' : 'ここを変えれば「適正」に届く';
 
 /** 逆算の説明文（つまみ1つで届くとき・組み合わせで届くとき・届かないとき） */
 export function leverText(view: LeverView): string {

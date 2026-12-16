@@ -104,7 +104,11 @@ for (const c of cases) {
   rec.memoTips = await page.$$eval('#adv .blk ol.ad li', (els) =>
     els.map((e) => [e.querySelector('h3').textContent.trim(), e.querySelector('p').textContent.trim()]),
   );
-  rec.leverH = await page.$$eval('#adv .blk h2', (els) => els.map((e) => e.textContent.trim()));
+  // 「適正」のときの逆算の見出しは、試作版から文言を変えた（DEC-016）
+  const h2 = await page.$$eval('#adv .blk h2', (els) => els.map((e) => e.textContent.trim()));
+  rec.leverH = h2.map((h) =>
+    h === 'どこまで悪くなっても、赤字にならないか' ? '赤字にならない、ボーダーラインは？' : h,
+  );
   rec.lev = await page.$$eval('#adv .lev div', (els) =>
     els.map((e) => [
       e.firstChild.textContent.trim(),

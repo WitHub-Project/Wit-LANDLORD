@@ -121,6 +121,12 @@ export function About({ back }: { back: () => void }) {
       </ul>
       <h3 class="blk-s">運営</h3>
       <p>Wit LANDLORD</p>
+      <h3 class="blk-s">ほかのツール</h3>
+      <p>
+        「大家さんになる前に」は、ホームページ「<a href="https://withub.jp/">Wit-Hub</a>
+        」で紹介している無料ツールの1つです。同じホームページから、認知症ケアの声かけを支える「
+        <a href="https://welfare.withub.jp/">寄り添いノート</a>」も使えます。
+      </p>
       <BackRow back={back} />
     </section>
   );

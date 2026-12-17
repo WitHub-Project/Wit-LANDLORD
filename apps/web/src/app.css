@@ -261,6 +261,17 @@ html {
   background: var(--wall);
   color: var(--bg);
 }
+/* 同じ運営のほかのサイト（DEC-020） */
+.foot-sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 20px;
+  font-size: 14px;
+}
+.foot-sites a {
+  color: var(--ink);
+}
 .brandmark img {
   display: block;
   height: 36px;

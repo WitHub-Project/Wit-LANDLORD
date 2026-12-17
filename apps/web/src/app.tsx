@@ -24,6 +24,12 @@ import {
 export { STEPS };
 
 /** フッターの案内（ホーム画面の下にも出る）。並びは Issue #8 の順 */
+// 同じ運営のほかのサイト（DEC-020）。フッターに置き、案内のページの HTML にも入る
+const SITE_LINKS: [string, string][] = [
+  ['https://withub.jp/', 'Wit-Hub（無料ツールと解説記事のまとめ）'],
+  ['https://welfare.withub.jp/', '寄り添いノート（認知症ケアの声かけ）'],
+];
+
 const FOOT_LINKS: [Page, string][] = [
   ['guide', '使い方'],
   ['faq', 'よくある質問'],
@@ -132,6 +138,13 @@ export function App({ initial }: { initial?: Route } = {}) {
           <nav class="foot-menu" aria-label="サイトの案内">
             {FOOT_LINKS.map(([id, label]) => (
               <a href={pageHref(id)} key={id} aria-current={route.page === id ? 'page' : undefined}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <nav class="foot-sites" aria-label="Wit-Hub のサイト">
+            {SITE_LINKS.map(([href, label]) => (
+              <a href={href} key={href}>
                 {label}
               </a>
             ))}

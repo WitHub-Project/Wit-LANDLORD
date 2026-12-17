@@ -23,6 +23,11 @@ test.describe('JavaScript なし', () => {
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
     expect(ld['@graph'].map((x: { '@type': string }) => x['@type'])).toEqual(['WebSite', 'WebApplication']);
     await expect(page.locator('footer .foot-menu a', { hasText: 'よくある質問' })).toHaveAttribute('href', '/faq');
+    // 同じ運営のほかのサイトへのリンク（DEC-020）
+    const sites = page.getByRole('navigation', { name: 'Wit-Hub のサイト' }).getByRole('link');
+    await expect(sites).toHaveCount(2);
+    await expect(sites.nth(0)).toHaveAttribute('href', 'https://withub.jp/');
+    await expect(sites.nth(1)).toHaveAttribute('href', 'https://welfare.withub.jp/');
   });
 
   for (const [id, title, text] of PAGES)

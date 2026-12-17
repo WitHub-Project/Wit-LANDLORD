@@ -11,7 +11,7 @@
 ## 構成
 - `packages/core` 判断エンジン（norm → calc → judge → levers・margins）、税（`src/tax`）、文章（`src/narrative`）、見本データ。DOM・時刻・乱数を使わない
 - `packages/schema` 解析イベントとお問い合わせの定義と検証（画面・サーバー・公表ページが共有）
-- `apps/web` 画面（Preact + Vite、単一の index.html に出力。CSP は meta と `_headers` で付ける）。`https://landlord.withub.jp/` に Cloudflare Workers（Static Assets、`apps/web/wrangler.jsonc`）で公開。main に push すると Cloudflare の Workers Builds が `apps/web` でビルドしてデプロイする（DEC-014。Cloudflare のビルド変数に `VITE_*` を入れない）
+- `apps/web` 画面（Preact + Vite、単一の index.html に出力し、ビルド後に本文入りの index.html と案内のページの HTML（guide.html など）を作る。DEC-019。CSP は meta と `_headers` で付ける）。`https://landlord.withub.jp/` に Cloudflare Workers（Static Assets、`apps/web/wrangler.jsonc`）で公開。main に push すると Cloudflare の Workers Builds が `apps/web` でビルドしてデプロイする（DEC-014。Cloudflare のビルド変数に `VITE_*` を入れない）
 - `apps/worker` Cloudflare Worker（/collect・/contact・回数制限）。まだデプロイしていない
 - `apps/ad-frame` 広告用ページ（別ドメイン用）。まだ使っていない
 - `e2e` Playwright。`tools/golden` 試作版から基準値を取り出す道具

@@ -59,7 +59,7 @@ export function Contact({ back }: { back: () => void }) {
         </li>
         <li>このサイトでは、投資判断・税務に関する個別のご相談にはお答えできません。</li>
         <li>
-          ご入力いただいた情報は<a href="#privacy">プライバシーポリシー</a>に従って取り扱います。
+          ご入力いただいた情報は<a href="/privacy">プライバシーポリシー</a>に従って取り扱います。
         </li>
       </ul>
       {!enabled ? (
@@ -172,7 +172,7 @@ export function Contact({ back }: { back: () => void }) {
                 aria-describedby={errors.agree ? 'e-agree' : undefined}
               />
               <span>
-                <a href="#privacy">プライバシーポリシー</a>に同意します（必須）
+                <a href="/privacy">プライバシーポリシー</a>に同意します（必須）
               </span>
             </label>
             {err('agree')}

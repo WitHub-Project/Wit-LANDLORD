@@ -1,0 +1,9 @@
+// ビルドのときに、画面の本文を HTML の文字列にする（scripts/prerender.mjs から呼ぶ。DEC-019）。
+// 端末に保存した入力は読めないので、見本の入力のまま描く。画面を開くと main.tsx が描き直す。
+import { renderToString } from 'preact-render-to-string';
+import { App } from './app';
+import type { Route } from './routes';
+
+export { HOME_TITLE, NOINDEX_PAGES, PAGES, PAGE_DESCRIPTIONS, PAGE_TITLES, SITE_NAME, SITE_URL } from './routes';
+
+export const renderRoute = (route: Route): string => renderToString(<App initial={route} />);

@@ -1,5 +1,4 @@
 // 骨組み: ヘッダー・手順バー・画面の切りかえ・フッター（設計書3章「画面の共通ルール」）
-import type { ScreenId } from '@ooya/schema';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { actions, useStore } from './state';
 import { track } from './net/analytics';
@@ -11,29 +10,18 @@ import { Contact } from './screens/contact';
 import { External, Privacy } from './screens/pages';
 import { About, Faq, Guide, Settings, Terms } from './screens/info';
 import { applyTheme } from './theme';
+import {
+  HOME_TITLE,
+  PAGE_TITLES,
+  STEPS,
+  pageHref,
+  readRoute,
+  stepHref,
+  type Page,
+  type Route,
+} from './routes';
 
-export const STEPS: [ScreenId, string][] = [
-  ['why', '背景'],
-  ['you', 'あなた'],
-  ['home', '物件'],
-  ['money', 'お金'],
-  ['result', '判断'],
-  ['story', '未来'],
-  ['advice', '助言'],
-];
-const PAGES = ['contact', 'external', 'privacy', 'guide', 'faq', 'about', 'terms', 'settings'] as const;
-type Page = (typeof PAGES)[number];
-
-const PAGE_TITLES: Record<Page, string> = {
-  contact: 'お問い合わせ',
-  external: '外部送信について',
-  privacy: 'プライバシーポリシー',
-  guide: '使い方',
-  faq: 'よくある質問',
-  about: 'このサイトについて',
-  terms: 'サイト利用について',
-  settings: '設定',
-};
+export { STEPS };
 
 /** フッターの案内（ホーム画面の下にも出る）。並びは Issue #8 の順 */
 const FOOT_LINKS: [Page, string][] = [
@@ -47,26 +35,17 @@ const FOOT_LINKS: [Page, string][] = [
   ['external', '外部送信について'],
 ];
 
-function readRoute(): { step: number; page: Page | null } {
-  const h = location.hash.slice(1);
-  if ((PAGES as readonly string[]).includes(h)) return { step: -1, page: h as Page };
-  return {
-    step: Math.max(
-      0,
-      STEPS.findIndex((x) => x[0] === h),
-    ),
-    page: null,
-  };
-}
+const routeNow = (): Route => readRoute(location.pathname, location.hash);
 
-export function App() {
+/** initial はビルド時に本文入りの HTML を作るとき（scripts/prerender.mjs）だけ渡す */
+export function App({ initial }: { initial?: Route } = {}) {
   const s = useStore();
-  const [route, setRoute] = useState(readRoute);
+  const [route, setRoute] = useState<Route>(() => initial ?? routeNow());
   const lastStep = useRef('why');
   const first = useRef(true);
 
   useEffect(() => {
-    const on = () => setRoute(readRoute());
+    const on = () => setRoute(routeNow());
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
@@ -84,14 +63,17 @@ export function App() {
       (document.querySelector('[data-screen-heading]') as HTMLElement | null)?.focus({ preventScroll: true });
   }, [route.step, route.page]);
 
+  // 戻る: 「/」の中なら直前の手順の画面へ。案内のページ（/faq など）から来たときは、前のページに戻る
   const back = () => {
-    location.hash = lastStep.current;
+    if (location.pathname === '/') location.hash = lastStep.current;
+    else if (history.length > 1 && document.referrer.startsWith(location.origin)) history.back();
+    else location.assign(stepHref(lastStep.current));
   };
   const stepId = route.page === null ? STEPS[route.step]![0] : null;
   const title = route.page ? PAGE_TITLES[route.page] : STEPS[route.step]![1];
   useEffect(() => applyTheme(s.theme), [s.theme]);
   useEffect(() => {
-    document.title = route.step === 0 && !route.page ? '大家さんになる前に｜不動産投資の判定ツール' : `${title}｜大家さんになる前に`;
+    document.title = route.step === 0 && !route.page ? HOME_TITLE : `${title}｜大家さんになる前に`;
   }, [title]);
 
   return (
@@ -104,22 +86,22 @@ export function App() {
           <div class="brand">
             <div class="brand-l">
               <b>
-                <a href="#why" class="home-link">
+                <a href={stepHref('why')} class="home-link">
                   大家さんになる前に
                 </a>
               </b>
-              <a href="#external" class="sm sub hdr-note">
+              <a href={pageHref('external')} class="sm sub hdr-note">
                 入力した内容は、この端末の外に送りません
               </a>
             </div>
-            <a href="#why" class="brand-logo">
+            <a href={stepHref('why')} class="brand-logo">
               <img src="logo.png" alt="Wit LANDLORD（ホームへ）" width={183} height={32} />
             </a>
           </div>
           <nav class="halls" id="nav" aria-label="手順">
             {STEPS.map(([id, label], n) => (
               <a
-                href={`#${id}`}
+                href={stepHref(id)}
                 key={id}
                 aria-current={n === route.step ? 'step' : undefined}
                 class={n !== route.step && n <= s.seen ? 'done' : undefined}
@@ -149,7 +131,7 @@ export function App() {
         <footer>
           <nav class="foot-menu" aria-label="サイトの案内">
             {FOOT_LINKS.map(([id, label]) => (
-              <a href={`#${id}`} key={id} aria-current={route.page === id ? 'page' : undefined}>
+              <a href={pageHref(id)} key={id} aria-current={route.page === id ? 'page' : undefined}>
                 {label}
               </a>
             ))}

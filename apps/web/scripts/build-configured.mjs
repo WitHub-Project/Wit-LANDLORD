@@ -12,4 +12,5 @@ const env = {
   OUT_DIR: 'dist-configured',
 };
 execSync('npx vite build --outDir dist-configured', { cwd, env, stdio: 'inherit' });
+execSync('node scripts/prerender.mjs', { cwd, env, stdio: 'inherit' });
 execSync('node scripts/postbuild.mjs', { cwd, env, stdio: 'inherit' });

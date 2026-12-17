@@ -322,3 +322,8 @@ html {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ビルドで入れておいた本文（背景の画面）を、「#」でほかの画面を開いたときだけ、描き直すまで隠す（DEC-019） */
+:root[data-pre='hide'] #app {
+  visibility: hidden;
+}

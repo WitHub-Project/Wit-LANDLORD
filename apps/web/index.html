@@ -26,12 +26,38 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "大家さんになる前に",
-        "alternateName": "Wit LANDLORD",
-        "url": "https://landlord.withub.jp/",
-        "inLanguage": "ja"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://landlord.withub.jp/#website",
+            "name": "大家さんになる前に",
+            "alternateName": "Wit LANDLORD",
+            "url": "https://landlord.withub.jp/",
+            "inLanguage": "ja"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://landlord.withub.jp/#app",
+            "name": "大家さんになる前に",
+            "alternateName": "Wit LANDLORD",
+            "url": "https://landlord.withub.jp/",
+            "description": "不動産投資をはじめて考える人のための判定ツール。背景・家計・物件・ローンを入れると、端末の中だけで計算し「適正・条件つき・見送り」を判定。未来の年表と数字つきの助言を出します。",
+            "applicationCategory": "FinanceApplication",
+            "operatingSystem": "Web",
+            "browserRequirements": "JavaScript を有効にしたブラウザ",
+            "inLanguage": "ja",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+            "image": "https://landlord.withub.jp/ogp.png",
+            "isPartOf": { "@id": "https://landlord.withub.jp/#website" },
+            "publisher": { "@type": "Organization", "name": "Wit LANDLORD", "url": "https://landlord.withub.jp/" }
+          }
+        ]
       }
+    </script>
+    <!-- 「#」でほかの画面を開くとき、入れておいた背景の画面の本文を描き直すまで隠す（DEC-019） -->
+    <script>
+      if (/^#(?!why$|main$)./.test(location.hash)) document.documentElement.dataset.pre = 'hide';
     </script>
     <link rel="icon" href="favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />

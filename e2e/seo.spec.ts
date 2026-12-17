@@ -1,0 +1,63 @@
+// 検索エンジン向け（DEC-019）: 案内のページは自分の URL を持ち、JavaScript なしでも本文が読める
+import { expect, test } from '@playwright/test';
+
+const PAGES: [string, string, string][] = [
+  ['guide', '使い方', 'いちばん近い部屋'],
+  ['faq', 'よくある質問', '入力した内容は、どこかに送られますか。'],
+  ['about', 'このサイトについて', '物件の販売や紹介はしていません'],
+  ['terms', 'サイト利用について', '判定の位置づけ'],
+  ['privacy', 'プライバシーポリシー', 'プライバシーポリシー'],
+  ['external', '外部送信について', '外部送信について'],
+  ['contact', 'お問い合わせ', 'お問い合わせ'],
+  ['settings', '設定', '設定'],
+];
+
+test.describe('JavaScript なし', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('ホームには背景の画面の本文と、構造化データ（WebSite・WebApplication）がある', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle('大家さんになる前に｜不動産投資の判定ツール');
+    await expect(page.locator('#s-why')).toBeVisible();
+    await expect(page.locator('#s-why')).toContainText('ブラウザ内のみで完結して計算します');
+    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    expect(ld['@graph'].map((x: { '@type': string }) => x['@type'])).toEqual(['WebSite', 'WebApplication']);
+    await expect(page.locator('footer .foot-menu a', { hasText: 'よくある質問' })).toHaveAttribute('href', '/faq');
+  });
+
+  for (const [id, title, text] of PAGES)
+    test(`/${id} に本文・題名・canonical がある`, async ({ page }) => {
+      const res = await page.goto(`/${id}`);
+      expect(res?.status()).toBe(200);
+      await expect(page).toHaveTitle(`${title}｜大家さんになる前に`);
+      await expect(page.locator(`#s-${id}`)).toContainText(text);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        'href',
+        `https://landlord.withub.jp/${id}`,
+      );
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(id === 'settings' ? 1 : 0);
+      const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      expect(ld['@type']).toBe('BreadcrumbList');
+    });
+});
+
+test('/faq を開くと、よくある質問が出て、手順バーから判定ツールに移れる @cross', async ({ page }) => {
+  await page.goto('/faq');
+  await expect(page.locator('#s-faq')).toBeVisible();
+  await page.locator('#nav a', { hasText: 'お金' }).click();
+  await expect(page).toHaveURL(/\/#money$/);
+  await expect(page.locator('#s-money')).toBeVisible();
+});
+
+test('以前の「/#faq」のリンクも、そのまま開ける', async ({ page }) => {
+  await page.goto('/#faq');
+  await expect(page.locator('#s-faq')).toBeVisible();
+  await expect(page.locator('#s-why')).toHaveCount(0);
+});
+
+test('「/#money」を開いたとき、入れておいた背景の画面は出ない', async ({ page }) => {
+  await page.goto('/#money');
+  await expect(page.locator('#s-money')).toBeVisible();
+  await expect(page.locator('#s-why')).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-pre', /.*/);
+});

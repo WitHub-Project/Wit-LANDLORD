@@ -1,8 +1,8 @@
-// ビルド後に、index.html に埋め込まれたスクリプトとスタイルの SHA-256 を計算し、
+// ビルド後に、HTML（index.html と、prerender.mjs が作った案内のページ）に埋め込まれたスクリプトとスタイルの SHA-256 を計算し、
 // Content-Security-Policy を meta として書き込む（ヘッダーを付けられない配信先でも効くように。DEC-004）。
 // Cloudflare で配るときは、同じ内容（meta では使えない frame-ancestors も含む）を _headers で付ける（DEC-013）。
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
@@ -10,32 +10,49 @@ import { buildCsp } from './csp.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '..', process.env.OUT_DIR || 'dist');
-const file = resolve(dist, 'index.html');
-let html = readFileSync(file, 'utf8');
+const files = readdirSync(dist).filter((f) => f.endsWith('.html'));
+if (!files.includes('index.html')) throw new Error('index.html がない');
+const pages = Object.fromEntries(files.map((f) => [f, readFileSync(resolve(dist, f), 'utf8')]));
 const env = { ...loadEnv('production', resolve(here, '..'), 'VITE_'), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('VITE_'))) };
 
 const sha = (s) => `'sha256-${createHash('sha256').update(s, 'utf8').digest('base64')}'`;
-const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
-const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)];
-if (scripts.some((m) => /\bsrc=/.test(m[0])))
-  throw new Error('外部ファイルのスクリプトがある（単一ファイルにまとまっていない）');
-if (/\son[a-z]+=/i.test(html.replace(/<script[\s\S]*?<\/script>/g, '')))
-  throw new Error('インラインのイベント属性がある');
-if (/\sstyle="/.test(html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')))
-  throw new Error('style 属性がある（CSP で止まる）');
+const scriptHashes = new Set();
+const styleHashes = new Set();
+for (const [f, html] of Object.entries(pages)) {
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)];
+  if (scripts.some((m) => /\bsrc=/.test(m[0])))
+    throw new Error(`${f}: 外部ファイルのスクリプトがある（単一ファイルにまとまっていない）`);
+  if (/\son[a-z]+=/i.test(html.replace(/<script[\s\S]*?<\/script>/g, '')))
+    throw new Error(`${f}: インラインのイベント属性がある`);
+  if (/\sstyle="/.test(html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')))
+    throw new Error(`${f}: style 属性がある（CSP で止まる）`);
+  for (const m of scripts) scriptHashes.add(sha(m[1]));
+  for (const m of styles) styleHashes.add(sha(m[1]));
+}
 
+// どの HTML も同じ CSP にする（_headers は全ページ共通なので、全ページのハッシュを合わせる）
 const csp = buildCsp({
-  scriptHashes: scripts.map((m) => sha(m[1])),
-  styleHashes: styles.map((m) => sha(m[1])),
+  scriptHashes: [...scriptHashes],
+  styleHashes: [...styleHashes],
   collectUrl: env.VITE_COLLECT_URL,
   contactUrl: env.VITE_CONTACT_URL,
   adOrigin: env.VITE_AD_ORIGIN,
 });
 const meta = `<meta http-equiv="Content-Security-Policy" content="${csp.meta}">`;
-html = html.replace(/<meta charset="utf-8"\s*\/?>/, (m) => `${m}\n    ${meta}`);
-if (!html.includes(meta)) throw new Error('CSP を書き込めなかった');
-writeFileSync(file, html);
+for (const [f, html] of Object.entries(pages)) {
+  const out = html.replace(/<meta charset="utf-8"\s*\/?>/, (m) => `${m}\n    ${meta}`);
+  if (!out.includes(meta)) throw new Error(`${f}: CSP を書き込めなかった`);
+  writeFileSync(resolve(dist, f), out);
+  console.log(`${f}: ${(Buffer.byteLength(out) / 1024).toFixed(1)} KiB`);
+}
 
+// HTML は毎回確かめさせる。Cloudflare は index.html を「/」、guide.html を「/guide」で配るので、両方に付ける
+const noCache = files.flatMap((f) => {
+  const name = f.replace(/\.html$/, '');
+  const path = name === 'index' ? '/' : `/${name}`;
+  return [path, '  Cache-Control: no-cache', `/${f}`, '  Cache-Control: no-cache'];
+});
 const headers = [
   '/*',
   `  Content-Security-Policy: ${csp.header}`,
@@ -44,13 +61,8 @@ const headers = [
   '  Referrer-Policy: strict-origin',
   '  Cross-Origin-Opener-Policy: same-origin',
   '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
-  // Cloudflare では index.html を「/」で配るので、両方に付ける
-  '/',
-  '  Cache-Control: no-cache',
-  '/index.html',
-  '  Cache-Control: no-cache',
+  ...noCache,
   '',
 ].join('\n');
 writeFileSync(resolve(dist, '_headers'), headers);
 console.log(`CSP: ${csp.meta}`);
-console.log(`index.html: ${(Buffer.byteLength(html) / 1024).toFixed(1)} KiB`);

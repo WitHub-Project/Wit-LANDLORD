@@ -30,7 +30,7 @@ export function Guide({ back }: { back: () => void }) {
         {GUIDE_STEPS.map(([id, label, text]) => (
           <li key={id}>
             <b>
-              <a href={`#${id}`}>{label}</a>
+              <a href={`/#${id}`}>{label}</a>
             </b>
             ：{text}
           </li>
@@ -41,7 +41,7 @@ export function Guide({ back }: { back: () => void }) {
       <h3 class="blk-s">入力した内容の保存</h3>
       <p>
         入力した内容は、この端末のブラウザの中にだけ保存し、次に開いたときも残ります。外には送りません。くわしくは
-        <a href="#privacy">プライバシーポリシー</a>をご覧ください。
+        <a href="/privacy">プライバシーポリシー</a>をご覧ください。
       </p>
       <BackRow back={back} />
     </section>
@@ -53,7 +53,7 @@ const FAQ: [string, preact.ComponentChildren][] = [
     '入力した内容は、どこかに送られますか。',
     <>
       送りません。計算はすべて、あなたの端末の中で行います。外部への送信は
-      <a href="#external">外部送信について</a>にまとめています。
+      <a href="/external">外部送信について</a>にまとめています。
     </>,
   ],
   [
@@ -76,7 +76,7 @@ const FAQ: [string, preact.ComponentChildren][] = [
   [
     '夜に見るとまぶしいです。',
     <>
-      <a href="#settings">設定</a>で、画面の色を「夜」にできます。はじめは端末の設定に合わせています。
+      <a href="/settings">設定</a>で、画面の色を「夜」にできます。はじめは端末の設定に合わせています。
     </>,
   ],
   [
@@ -98,7 +98,7 @@ export function Faq({ back }: { back: () => void }) {
         ))}
       </dl>
       <p>
-        ほかに知りたいことがあれば、<a href="#contact">お問い合わせ</a>からお送りください。
+        ほかに知りたいことがあれば、<a href="/contact">お問い合わせ</a>からお送りください。
       </p>
       <BackRow back={back} />
     </section>
@@ -151,8 +151,8 @@ export function Terms({ back }: { back: () => void }) {
         計算ルール・初期値・この案内は、制度の改正などにあわせて変わることがあります。サイトを一時的に止めることもあります。
       </p>
       <p>
-        個人情報の扱いは<a href="#privacy">プライバシーポリシー</a>、外部への送信は
-        <a href="#external">外部送信について</a>をご覧ください。
+        個人情報の扱いは<a href="/privacy">プライバシーポリシー</a>、外部への送信は
+        <a href="/external">外部送信について</a>をご覧ください。
       </p>
       <BackRow back={back} />
     </section>

@@ -162,7 +162,7 @@ export function Privacy({ back }: { back: () => void }) {
       </p>
       <h3 class="blk-s">外部への送信</h3>
       <p>
-        <a href="#external">外部送信について</a>のページに、送信先・送る情報・目的をまとめています。
+        <a href="/external">外部送信について</a>のページに、送信先・送る情報・目的をまとめています。
       </p>
       <h3 class="blk-s">お問い合わせで受け取る情報</h3>
       {c && isAppsScript(config.contactUrl) ? (

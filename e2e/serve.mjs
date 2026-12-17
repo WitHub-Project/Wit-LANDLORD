@@ -14,13 +14,18 @@ const TYPES = {
 
 createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
-  const file = join(root, normalize(path === '/' ? '/index.html' : path));
+  let file = join(root, normalize(path === '/' ? '/index.html' : path));
   if (!file.startsWith(root)) return res.writeHead(403).end();
-  try {
-    if (!statSync(file).isFile()) throw new Error();
-  } catch {
-    return res.writeHead(404).end();
-  }
+  // Cloudflare と同じく、「/guide」で guide.html を配る（DEC-019）
+  const isFile = (f) => {
+    try {
+      return statSync(f).isFile();
+    } catch {
+      return false;
+    }
+  };
+  if (!isFile(file) && !extname(file) && isFile(`${file}.html`)) file = `${file}.html`;
+  if (!isFile(file)) return res.writeHead(404).end();
   if (extname(file) === '.html') {
     // http で配るテストでは、WebKit が「#」の移動まで https に変えてしまうので、この1語だけ外す（本番は https）
     const html = readFileSync(file, 'utf8').replace('; upgrade-insecure-requests', '');

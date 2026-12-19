@@ -1,13 +1,13 @@
 /* 試作版の CSS（prototype.css）に足したもの。試作版の style 属性を、CSP を緩めずに済むようクラスに置きかえた */
 /* 夜の配色（Issue #8）: 真っ黒と真っ白の差をやわらげ、目が疲れにくい色にする。判定の色は試作版のまま */
-/* 昼の配色（Issue #10・DEC-021）: 真っ白はまぶしいので、少し温かみのある生成り色にする。DEC-021 で生成り色を少し明るくした */
+/* 昼の配色（Issue #10）: 真っ白はまぶしいので、少し温かみのある生成り色にする。DEC-021・DEC-022 で生成り色を明るくした */
 :root {
-  --bg: light-dark(#faf9f6, #1f2329);
+  --bg: light-dark(#fefdfb, #1f2329);
   --ink: light-dark(#1c2129, #e1e4e8);
   --sub: light-dark(#545c68, #aab2bd);
   --wall: light-dark(#1c2129, #b8bfc9);
   --line: light-dark(#d5d9de, #3e4550);
-  --soft: light-dark(#f2f0eb, #272c33);
+  --soft: light-dark(#f7f6f2, #272c33);
 }
 /* 本文の文字を少し太くする（Issue #8。いちばん細い 400 を 500 に） */
 body {

@@ -1,6 +1,8 @@
 // トップページ（背景の画面）の写真入りの大きな見出し（DEC-025）。
 // ホームページ Wit-Hub（withub.jp）の最初の見出しと同じ作り: 画面いっぱいの写真の上に、ロゴ・題名・見出し・説明・2つのボタン。
 // 下へ進むと、写真が角丸に縮みながら少し引いて、見出しの文字が上へ動きながら薄れていく（動きを減らす設定では動かさない）。
+// 写真は画面のいちばん上から始め、上部のヘッダー（サイト名・ロゴ・手順バー）を写真に重ねる（DEC-026）。
+// 少しでも下へ進んだら、ヘッダーはふだんの白い地に戻る（html の data-hero="scrolled"。app.css）。
 // 写真はこのサイトの中（/hero/）から読むだけで、外への送信は増えない。
 import { useEffect, useRef } from 'preact/hooks';
 import { pageHref } from '../routes';
@@ -20,8 +22,15 @@ export function Hero() {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let pending = false;
     // style 属性ではなく CSSOM で書くので、CSP（style-src にハッシュだけ）でも止まらない
+    const root = document.documentElement;
+    const header = document.querySelector<HTMLElement>('header.top');
+    const mark = () => {
+      if (scrollY > 8) root.dataset.hero = 'scrolled';
+      else delete root.dataset.hero;
+    };
     const update = () => {
       pending = false;
+      mark();
       if (reduce.matches) {
         for (const el of [f, i, t]) el.style.removeProperty('transform');
         t.style.removeProperty('opacity');
@@ -39,15 +48,26 @@ export function Hero() {
       i.style.transform = `scale(${1.06 + p * 0.1}) translateY(${p * 20}px)`;
     };
     const on = () => {
+      mark();
       if (pending) return;
       pending = true;
       requestAnimationFrame(update);
     };
+    // 写真をヘッダーの高さだけ上へずらすので、実際の高さを測って渡す（書体の読み込みや幅で、高さが変わる）
+    const measure = () => {
+      if (header) root.style.setProperty('--top-h', `${header.offsetHeight}px`);
+    };
+    const ro = new ResizeObserver(measure);
+    if (header) ro.observe(header);
+    measure();
     addEventListener('scroll', on, { passive: true });
     addEventListener('resize', on);
     reduce.addEventListener('change', on);
     update();
     return () => {
+      ro.disconnect();
+      delete root.dataset.hero;
+      root.style.removeProperty('--top-h');
       removeEventListener('scroll', on);
       removeEventListener('resize', on);
       reduce.removeEventListener('change', on);

@@ -397,19 +397,21 @@ h3 {
    写真は画面いっぱい（ヘッダーの下からの高さ）。下へ進むと、写真が角丸に縮み、文字が薄れる（hero.tsx）。
    写真と文字の色は、昼・夜どちらの画面でも同じ（写真の上に暗い影をかけ、文字は白） */
 .hero {
-  --hdr: 147px;
+  --hdr: var(--top-h, 147px);
   position: relative;
   height: 145vh;
   height: 145svh;
   margin-inline: calc(50% - 50vw);
+  /* 写真を画面のいちばん上から始め、ヘッダーの下に入れる（DEC-026） */
+  margin-top: calc(-1 * var(--hdr));
 }
 .hero-stage {
   position: sticky;
-  top: calc(var(--hdr) - 1px);
-  height: calc(100vh - var(--hdr));
-  height: calc(100svh - var(--hdr));
-  min-height: 520px;
-  max-height: 900px;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 640px;
+  max-height: 1040px;
   overflow: hidden;
 }
 .hero-frame {
@@ -443,14 +445,20 @@ h3 {
       rgba(15, 76, 99, 0.06) 78%,
       rgba(7, 30, 40, 0.14) 100%
     ),
-    linear-gradient(180deg, rgba(7, 30, 40, 0.28) 0%, rgba(7, 30, 40, 0.04) 34%, rgba(7, 30, 40, 0.66) 100%);
+    linear-gradient(
+      180deg,
+      rgba(7, 30, 40, 0.55) 0%,
+      rgba(7, 30, 40, 0.18) 24%,
+      rgba(7, 30, 40, 0.04) 40%,
+      rgba(7, 30, 40, 0.66) 100%
+    );
 }
 .hero-body {
   position: absolute;
   inset: 0;
   max-width: 1080px;
   margin: auto;
-  padding: clamp(28px, 5vw, 56px) max(20px, 3vw);
+  padding: calc(var(--hdr) + clamp(16px, 3vw, 40px)) max(20px, 3vw) clamp(28px, 5vw, 56px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -583,7 +591,7 @@ h3 {
 }
 @media (max-width: 600px) {
   .hero {
-    --hdr: 134px;
+    --hdr: var(--top-h, 134px);
   }
   .hero-logo {
     padding: 6px 11px;
@@ -599,5 +607,54 @@ h3 {
   .hero-stage {
     position: relative;
     top: 0;
+  }
+}
+
+/* トップの写真に、上部のヘッダーを重ねる（DEC-026）: 写真入りの見出しがある画面で、いちばん上にいるあいだは、
+   ヘッダーの地を透かして、文字を白に、手順バーをうすい白の線にする。下へ進むと（data-hero="scrolled"）ふだんの見た目に戻る。
+   JavaScript がなくても :has で同じ見た目になる。昼・夜どちらの画面でも同じ */
+:root:has(.hero):not([data-hero='scrolled']) .top {
+  background: transparent;
+  color: #fff;
+}
+:root:has(.hero):not([data-hero='scrolled']) .top .hdr-note {
+  color: rgba(255, 255, 255, 0.85);
+}
+:root:has(.hero):not([data-hero='scrolled']) .top .brand .brand-l b {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+:root:has(.hero):not([data-hero='scrolled']) .brand-logo {
+  padding: 6px 12px;
+  background: #fff;
+  border-radius: 10px;
+}
+:root:has(.hero):not([data-hero='scrolled']) .brand-logo img {
+  filter: none;
+}
+:root:has(.hero):not([data-hero='scrolled']) .top .halls {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(7, 30, 40, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+:root:has(.hero):not([data-hero='scrolled']) .top .halls a {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: transparent;
+  color: #fff;
+}
+:root:has(.hero):not([data-hero='scrolled']) .top .halls a.done {
+  background: rgba(255, 255, 255, 0.16);
+}
+:root:has(.hero):not([data-hero='scrolled']) .top .halls a[aria-current] {
+  background: #fff;
+  color: #0f4c63;
+}
+:root:has(.hero):not([data-hero='scrolled']) .top .halls a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+@media (max-width: 600px) {
+  :root:has(.hero):not([data-hero='scrolled']) .brand-logo {
+    padding: 5px 9px;
   }
 }

@@ -77,7 +77,14 @@ test('トップの写真入りの見出し: 写真が読めて、「判定をは
   const img = page.locator('.hero-img');
   await expect(img).toBeVisible();
   await expect.poll(() => img.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  // 上部のヘッダーは写真に重なり（地が透ける）、下へ進むとふだんの地に戻る（DEC-026）
+  await expect(page.locator('header.top')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect
+    .poll(() => page.locator('.hero').evaluate((e) => Math.round(e.getBoundingClientRect().top)))
+    .toBe(0);
   await page.getByRole('button', { name: '判定をはじめる' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-hero', 'scrolled');
+  await expect(page.locator('header.top')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(page.locator('#s-why [data-screen-heading]')).toBeFocused();
   await expect(page.locator('#plan')).toBeInViewport();
   // 案内のページには出ない

@@ -279,7 +279,7 @@ test('設定で画面の色を夜・昼に変えられ、再読み込みして�
   await page.locator('[data-theme-choice="light"]').click();
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-    .toBe('rgb(245, 243, 238)'); // 昼はまぶしくない生成り色（Issue #10）
+    .toBe('rgb(250, 249, 246)'); // 昼はまぶしくない生成り色（Issue #10）。DEC-021 で少し明るくした
   await page.locator('[data-theme-choice="auto"]').click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
 });

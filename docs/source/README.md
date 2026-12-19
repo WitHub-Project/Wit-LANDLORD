@@ -16,8 +16,9 @@
 | `spec.md` | 「大家さんになる前に」サイト仕様書.pdf（4ページ） | 2026-12-10 | 文字を書き起こし、表を Markdown の表にした。リンク先は PDF のリンク情報から取り出した（試作版へのリンクはリポジトリ内の写しに置きかえ） |
 | `reference/prototype/index.html` | 大家さんになる前に.html | 2026-12-12 受け取り | 無変更でコピー（改行は LF のまま。`.gitattributes` で変換しない設定） |
 | `assets/brand/wit-landlord-logo.jpg` | IMG_1899.JPG | 2026-12-12 受け取り | 無変更でコピー（1024×1024 の JPG。ベクター形式の原本は計画の D-10） |
-| `assets/brand/wit-landlord-logo.png` | IMG_3609.png | 2026-12-13 受け取り（Issue #8） | 無変更でコピー（2000×2000、背景が透明の PNG）。画面用の `apps/web/public/logo.png` は、これを切り抜いて高さ 96px に縮めたもの |
+| `assets/brand/wit-landlord-logo.png` | IMG_3609.png | 2026-12-13 受け取り（Issue #8） | 無変更でコピー（2000×2000、背景が透明の PNG）。以前の画面用 `apps/web/public/logo.png` は、これを切り抜いて高さ 96px に縮めたもの（2026-12-19 に DEC-027 で新しいロゴに替えた） |
 | `assets/brand/wit-landlord-logo-icon.png` | 12BAF2E9-C90F-4401-B21C-9236AB00C564.png | 2026-12-15 受け取り | 無変更でコピー（2720×1530、背景が透明の PNG。「Wit」の下に「LANDLORD」を置いた形）。`apps/web/public/favicon.png`（64×64）と `apple-touch-icon.png`（180×180）は、これを切り抜いて白地の正方形に置き、縮めたもの |
+| `assets/brand/wit-landlord-logo-2026-12-19.png` | new-wit-landlord-logo.png | 2026-12-19 受け取り | 無変更でコピー（2048×2048、背景が透明の PNG、約4.3MB。横長の Wit LANDLORD）。画面用の `apps/web/public/logo.png`（758×132、64色の PNG、約10KB）と `ogp.png`（1200×630）は、これを切り抜いて縮めたもの（DEC-027） |
 
 ## 同一性の確認用ハッシュ（SHA-256）
 
@@ -27,6 +28,7 @@
 | `assets/brand/wit-landlord-logo.jpg` | `969740f8ae569a939eb8da09039b458356da9af89dbfbdcbd09e1701dcd86a8a` |
 | `assets/brand/wit-landlord-logo.png` | `5845ca183b47c25b47bccb5578ab5df4a0ff0b12a85fdd6260d781dd35889b76` |
 | `assets/brand/wit-landlord-logo-icon.png` | `d7fe87dbc00998c6cf266621cf41237550cbe79d966381462855da1f49535891` |
+| `assets/brand/wit-landlord-logo-2026-12-19.png` | `f55fb2f27dca6754be89a8057fbd6568fdf25dbe8fe602397def3a610c96affb` |
 | `docs/source/img/system.png` | `ad69a831ae244949aa66fc58b769422c117a82762c611fd489135de3a37b201b` |
 
 ## メモ

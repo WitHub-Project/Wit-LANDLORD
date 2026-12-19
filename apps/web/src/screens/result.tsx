@@ -50,7 +50,7 @@ function Verdict({ d, j, s }: { d: Norm; j: JudgeResult; s: State }) {
           <ScreenHeading>{lead(d, j)}</ScreenHeading>
         </div>
       </div>
-      <div>
+      <div class="card">
         {!Object.keys(s.touched).length ? (
           <p class="eg">
             見本の数字のままの結果です。「あなた」「物件」「お金」の欄を書きかえると、あなたの結果になります。
@@ -350,8 +350,10 @@ export function Result({ s }: { s: State }) {
   return (
     <section class="st" id="s-result">
       <Verdict d={d} j={j} s={s} />
-      <TryPanel s={s} d={d} j={j} />
-      <Detail s={s} d={d} j={j} />
+      <div class="card">
+        <TryPanel s={s} d={d} j={j} />
+        <Detail s={s} d={d} j={j} />
+      </div>
     </section>
   );
 }

@@ -109,57 +109,59 @@ export function Story({ s }: { s: State }) {
           </>
         )}
       </ScreenHeading>
-      <p class="sub" id="st-s">
-        {st.sub}
-      </p>
-      <div class="seg" id="seg" role="group" aria-label="未来の想定">
-        {(Object.keys(SN) as ScenarioKey[]).map((k) => (
-          <button
-            type="button"
-            key={k}
-            data-s={k}
-            aria-pressed={k === s.sc}
-            onClick={() => {
-              if (k !== s.sc) track('scenario_switch', { scenario: k });
-              actions.setScenario(k);
-            }}
-          >
-            {SN[k][0]}
-          </button>
-        ))}
+      <div class="card">
+        <p class="sub" id="st-s">
+          {st.sub}
+        </p>
+        <div class="seg" id="seg" role="group" aria-label="未来の想定">
+          {(Object.keys(SN) as ScenarioKey[]).map((k) => (
+            <button
+              type="button"
+              key={k}
+              data-s={k}
+              aria-pressed={k === s.sc}
+              onClick={() => {
+                if (k !== s.sc) track('scenario_switch', { scenario: k });
+                actions.setScenario(k);
+              }}
+            >
+              {SN[k][0]}
+            </button>
+          ))}
+        </div>
+        <p class="sm" id="seg-n" aria-live="polite">
+          {st.segNote}
+        </p>
+        <Chart c={st.chart} />
+        <p class="sm sub" id="chart-n">
+          {st.chart.note}
+        </p>
+        <ol class="tl" id="tl">
+          {st.events.map((x) => (
+            <li key={`${x.t}-${x.title}`}>
+              <div class="yr">
+                {x.t ? x.t + '年後' : 'いま'}
+                <small>{x.age}歳</small>
+              </div>
+              <div>
+                <h3>{x.title}</h3>
+                <p>{x.body}</p>
+                {x.num ? <p class="num">{x.num}</p> : null}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="end" id="end">
+          <h3>{st.end.title}</h3>
+          <p>{st.end.body}</p>
+        </div>
+        <p class="row">
+          <GoButton to="result" back>
+            判断に戻る
+          </GoButton>
+          <GoButton to="advice">次へ：まちがえないための助言</GoButton>
+        </p>
       </div>
-      <p class="sm" id="seg-n" aria-live="polite">
-        {st.segNote}
-      </p>
-      <Chart c={st.chart} />
-      <p class="sm sub" id="chart-n">
-        {st.chart.note}
-      </p>
-      <ol class="tl" id="tl">
-        {st.events.map((x) => (
-          <li key={`${x.t}-${x.title}`}>
-            <div class="yr">
-              {x.t ? x.t + '年後' : 'いま'}
-              <small>{x.age}歳</small>
-            </div>
-            <div>
-              <h3>{x.title}</h3>
-              <p>{x.body}</p>
-              {x.num ? <p class="num">{x.num}</p> : null}
-            </div>
-          </li>
-        ))}
-      </ol>
-      <div class="end" id="end">
-        <h3>{st.end.title}</h3>
-        <p>{st.end.body}</p>
-      </div>
-      <p class="row">
-        <GoButton to="result" back>
-          判断に戻る
-        </GoButton>
-        <GoButton to="advice">次へ：まちがえないための助言</GoButton>
-      </p>
     </section>
   );
 }

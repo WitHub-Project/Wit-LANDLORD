@@ -49,151 +49,153 @@ export function Contact({ back }: { back: () => void }) {
   return (
     <section class="st" id="s-contact">
       <ScreenHeading>お問い合わせ</ScreenHeading>
-      <p class="eg">
-        物件や家計の数字を書かなくても回答できます。判定ツールに入れた内容は、このフォームには自動で入りません。
-      </p>
-      <p class="sm">ワンルームマンションの販売など、営業のご連絡には使わないでください。</p>
-      <ul class="sm sub cnotes">
-        <li>
-          内容を確認のうえ、必要に応じてご入力のメールアドレスへご返信します。返信までお時間をいただく場合があります。
-        </li>
-        <li>このサイトでは、投資判断・税務に関する個別のご相談にはお答えできません。</li>
-        <li>
-          ご入力いただいた情報は<a href="/privacy">プライバシーポリシー</a>に従って取り扱います。
-        </li>
-      </ul>
-      {!enabled ? (
-        <div class="note" role="status">
-          <b>お問い合わせの受け付けは準備中です。</b>
-          <p>いまはフォームから送ることができません。受け付けを始めたら、この画面でお知らせします。</p>
-        </div>
-      ) : null}
-      {phase === 'done' ? (
-        <div class="note ok" role="status">
-          <b>送信しました。</b>
-          {receipt ? (
+      <div class="card">
+        <p class="eg">
+          物件や家計の数字を書かなくても回答できます。判定ツールに入れた内容は、このフォームには自動で入りません。
+        </p>
+        <p class="sm">ワンルームマンションの販売など、営業のご連絡には使わないでください。</p>
+        <ul class="sm sub cnotes">
+          <li>
+            内容を確認のうえ、必要に応じてご入力のメールアドレスへご返信します。返信までお時間をいただく場合があります。
+          </li>
+          <li>このサイトでは、投資判断・税務に関する個別のご相談にはお答えできません。</li>
+          <li>
+            ご入力いただいた情報は<a href="/privacy">プライバシーポリシー</a>に従って取り扱います。
+          </li>
+        </ul>
+        {!enabled ? (
+          <div class="note" role="status">
+            <b>お問い合わせの受け付けは準備中です。</b>
+            <p>いまはフォームから送ることができません。受け付けを始めたら、この画面でお知らせします。</p>
+          </div>
+        ) : null}
+        {phase === 'done' ? (
+          <div class="note ok" role="status">
+            <b>送信しました。</b>
+            {receipt ? (
+              <p>
+                受付番号は <span class="nw receipt">{receipt}</span> です。{config.replyDays}
+                営業日以内に返信します。
+              </p>
+            ) : (
+              <p>お問い合わせを受け付けました。内容を確認のうえ、必要に応じてご連絡いたします。</p>
+            )}
+          </div>
+        ) : null}
+        {phase === 'failed' ? (
+          <div class="note" role="alert">
+            <b>送信できませんでした。</b>
             <p>
-              受付番号は <span class="nw receipt">{receipt}</span> です。{config.replyDays}
-              営業日以内に返信します。
+              書いた内容は残っています。時間をおいて「もう一度送る」を押してください。
+              {config.contactEmail ? <>メールでも受け付けています：{config.contactEmail}</> : null}
             </p>
-          ) : (
-            <p>お問い合わせを受け付けました。内容を確認のうえ、必要に応じてご連絡いたします。</p>
-          )}
-        </div>
-      ) : null}
-      {phase === 'failed' ? (
-        <div class="note" role="alert">
-          <b>送信できませんでした。</b>
-          <p>
-            書いた内容は残っています。時間をおいて「もう一度送る」を押してください。
-            {config.contactEmail ? <>メールでも受け付けています：{config.contactEmail}</> : null}
-          </p>
-        </div>
-      ) : null}
-      <form class="cform" onSubmit={submit} noValidate>
-        <fieldset disabled={!enabled}>
-          <legend class="vh">お問い合わせの内容</legend>
-          <div class="f">
-            <label htmlFor="c-name">お名前（ニックネーム可・必須）</label>
-            <input
-              id="c-name"
-              autoComplete="name"
-              required
-              maxLength={CONTACT_LIMITS.name}
-              value={v.name}
-              onInput={upd('name')}
-              aria-invalid={!!errors.name}
-              aria-describedby={errors.name ? 'e-name' : undefined}
-            />
-            {err('name')}
           </div>
-          <div class="f">
-            <label htmlFor="c-email">メールアドレス（返信先・必須）</label>
-            <input
-              id="c-email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={CONTACT_LIMITS.email}
-              value={v.email}
-              onInput={upd('email')}
-              aria-invalid={!!errors.email}
-              aria-describedby={errors.email ? 'e-email' : undefined}
-            />
-            {err('email')}
-          </div>
-          <div class="f">
-            <label htmlFor="c-kind">お問い合わせの種類（必須）</label>
-            <select
-              id="c-kind"
-              required
-              value={v.kind}
-              onChange={upd('kind')}
-              aria-invalid={!!errors.kind}
-              aria-describedby={errors.kind ? 'e-kind' : undefined}
-            >
-              <option value="">選んでください</option>
-              {CONTACT_KINDS.map((k) => (
-                <option value={k} key={k}>
-                  {k}
-                </option>
-              ))}
-            </select>
-            {err('kind')}
-          </div>
-          <div class="f wide">
-            <label htmlFor="c-body">内容（必須・{CONTACT_LIMITS.body.toLocaleString('ja-JP')}字まで）</label>
-            <textarea
-              id="c-body"
-              required
-              value={v.body}
-              onInput={upd('body')}
-              aria-invalid={!!errors.body}
-              aria-describedby={`c-left${errors.body ? ' e-body' : ''}`}
-            />
-            <p class={`sm ${left < 0 ? 'err' : 'sub'}`} id="c-left" aria-live="polite">
-              {left >= 0
-                ? `残り${left.toLocaleString('ja-JP')}字`
-                : `${(-left).toLocaleString('ja-JP')}字多すぎます`}
-            </p>
-            {err('body')}
-          </div>
-          <div class="hp" aria-hidden="true">
-            <label htmlFor="c-hp">この欄は空のままにしてください</label>
-            <input id="c-hp" tabIndex={-1} autoComplete="off" value={v.hp} onInput={upd('hp')} />
-          </div>
-          <div class="f wide">
-            <label class="chk">
+        ) : null}
+        <form class="cform" onSubmit={submit} noValidate>
+          <fieldset disabled={!enabled}>
+            <legend class="vh">お問い合わせの内容</legend>
+            <div class="f">
+              <label htmlFor="c-name">お名前（ニックネーム可・必須）</label>
               <input
-                id="c-agree"
-                type="checkbox"
-                checked={v.agree}
-                onChange={upd('agree')}
-                aria-describedby={errors.agree ? 'e-agree' : undefined}
+                id="c-name"
+                autoComplete="name"
+                required
+                maxLength={CONTACT_LIMITS.name}
+                value={v.name}
+                onInput={upd('name')}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'e-name' : undefined}
               />
-              <span>
-                <a href="/privacy">プライバシーポリシー</a>に同意します（必須）
-              </span>
-            </label>
-            {err('agree')}
-          </div>
+              {err('name')}
+            </div>
+            <div class="f">
+              <label htmlFor="c-email">メールアドレス（返信先・必須）</label>
+              <input
+                id="c-email"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={CONTACT_LIMITS.email}
+                value={v.email}
+                onInput={upd('email')}
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'e-email' : undefined}
+              />
+              {err('email')}
+            </div>
+            <div class="f">
+              <label htmlFor="c-kind">お問い合わせの種類（必須）</label>
+              <select
+                id="c-kind"
+                required
+                value={v.kind}
+                onChange={upd('kind')}
+                aria-invalid={!!errors.kind}
+                aria-describedby={errors.kind ? 'e-kind' : undefined}
+              >
+                <option value="">選んでください</option>
+                {CONTACT_KINDS.map((k) => (
+                  <option value={k} key={k}>
+                    {k}
+                  </option>
+                ))}
+              </select>
+              {err('kind')}
+            </div>
+            <div class="f wide">
+              <label htmlFor="c-body">内容（必須・{CONTACT_LIMITS.body.toLocaleString('ja-JP')}字まで）</label>
+              <textarea
+                id="c-body"
+                required
+                value={v.body}
+                onInput={upd('body')}
+                aria-invalid={!!errors.body}
+                aria-describedby={`c-left${errors.body ? ' e-body' : ''}`}
+              />
+              <p class={`sm ${left < 0 ? 'err' : 'sub'}`} id="c-left" aria-live="polite">
+                {left >= 0
+                  ? `残り${left.toLocaleString('ja-JP')}字`
+                  : `${(-left).toLocaleString('ja-JP')}字多すぎます`}
+              </p>
+              {err('body')}
+            </div>
+            <div class="hp" aria-hidden="true">
+              <label htmlFor="c-hp">この欄は空のままにしてください</label>
+              <input id="c-hp" tabIndex={-1} autoComplete="off" value={v.hp} onInput={upd('hp')} />
+            </div>
+            <div class="f wide">
+              <label class="chk">
+                <input
+                  id="c-agree"
+                  type="checkbox"
+                  checked={v.agree}
+                  onChange={upd('agree')}
+                  aria-describedby={errors.agree ? 'e-agree' : undefined}
+                />
+                <span>
+                  <a href="/privacy">プライバシーポリシー</a>に同意します（必須）
+                </span>
+              </label>
+              {err('agree')}
+            </div>
+            <p class="row">
+              <button type="button" class="btn b" onClick={back}>
+                戻る
+              </button>
+              <button type="submit" class="btn" disabled={phase === 'sending'}>
+                {phase === 'sending' ? '送信しています' : phase === 'failed' ? 'もう一度送る' : '送信する'}
+              </button>
+            </p>
+          </fieldset>
+        </form>
+        {!enabled ? (
           <p class="row">
             <button type="button" class="btn b" onClick={back}>
               戻る
             </button>
-            <button type="submit" class="btn" disabled={phase === 'sending'}>
-              {phase === 'sending' ? '送信しています' : phase === 'failed' ? 'もう一度送る' : '送信する'}
-            </button>
           </p>
-        </fieldset>
-      </form>
-      {!enabled ? (
-        <p class="row">
-          <button type="button" class="btn b" onClick={back}>
-            戻る
-          </button>
-        </p>
-      ) : null}
+        ) : null}
+      </div>
     </section>
   );
 }

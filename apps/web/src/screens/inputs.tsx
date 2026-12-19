@@ -46,47 +46,49 @@ export function Why({ s }: { s: State }) {
         <br />
         あなたに合っていますか
       </ScreenHeading>
-      <p class="sub lead-w">
-        同じ物件でも、買う理由がちがえば答えは変わります。まず、いちばん近い部屋を選んでください。
-      </p>
-      <p class="sub lead-w">
-        入力した家計や年収などの機微なデータは一切サーバーへ送信せず、ブラウザ内のみで完結して計算します。
-      </p>
-      <div class="plan" id="plan">
-        {BG.map((b, i) => (
-          <button
-            class="room"
-            type="button"
-            data-bg={b.id}
-            aria-pressed={s.f.bg === b.id}
-            key={b.id}
-            onClick={() => actions.selectBg(b.id)}
-          >
-            <svg viewBox="0 0 74 74" aria-hidden="true">
-              {ART[i]}
-            </svg>
-            <b>{b.t}</b>
-            <span>{b.s}</span>
-          </button>
-        ))}
+      <div class="card">
+        <p class="sub lead-w">
+          同じ物件でも、買う理由がちがえば答えは変わります。まず、いちばん近い部屋を選んでください。
+        </p>
+        <p class="sub lead-w">
+          入力した家計や年収などの機微なデータは一切サーバーへ送信せず、ブラウザ内のみで完結して計算します。
+        </p>
+        <div class="plan" id="plan">
+          {BG.map((b, i) => (
+            <button
+              class="room"
+              type="button"
+              data-bg={b.id}
+              aria-pressed={s.f.bg === b.id}
+              key={b.id}
+              onClick={() => actions.selectBg(b.id)}
+            >
+              <svg viewBox="0 0 74 74" aria-hidden="true">
+                {ART[i]}
+              </svg>
+              <b>{b.t}</b>
+              <span>{b.s}</span>
+            </button>
+          ))}
+        </div>
+        <h3>
+          <label htmlFor="memo">あなたの事情を、自分の言葉で（書かなくても進めます）</label>
+        </h3>
+        <p class="sm sub" id="memo-h">
+          例：「職場に来た営業の人に、節税になるとすすめられた。妻は反対している」。気になる言葉を拾って、助言に反映します。この欄の文章も、端末の外には送りません。
+        </p>
+        <textarea
+          id="memo"
+          maxLength={600}
+          aria-describedby="memo-h"
+          value={s.f.memo ?? ''}
+          onInput={(e) => actions.setMemo(e.currentTarget.value)}
+        />
+        <p class="row">
+          <GoButton to="you">次へ：あなたのこと</GoButton>
+        </p>
+        <AdSlot />
       </div>
-      <h3>
-        <label htmlFor="memo">あなたの事情を、自分の言葉で（書かなくても進めます）</label>
-      </h3>
-      <p class="sm sub" id="memo-h">
-        例：「職場に来た営業の人に、節税になるとすすめられた。妻は反対している」。気になる言葉を拾って、助言に反映します。この欄の文章も、端末の外には送りません。
-      </p>
-      <textarea
-        id="memo"
-        maxLength={600}
-        aria-describedby="memo-h"
-        value={s.f.memo ?? ''}
-        onInput={(e) => actions.setMemo(e.currentTarget.value)}
-      />
-      <p class="row">
-        <GoButton to="you">次へ：あなたのこと</GoButton>
-      </p>
-      <AdSlot />
     </section>
   );
 }
@@ -104,17 +106,19 @@ export function You({ s }: { s: State }) {
   return (
     <section class="st" id="s-you">
       <ScreenHeading>あなたのことを教えてください</ScreenHeading>
-      <p class="eg">いま入っている数字は、選んだ背景に合わせた見本です。ご自分の数字に書きかえてください。</p>
-      <Fields list={youFields(s.f)} f={s.f} />
-      <div id="g-you">
-        <Notes items={w.you} />
+      <div class="card">
+        <p class="eg">いま入っている数字は、選んだ背景に合わせた見本です。ご自分の数字に書きかえてください。</p>
+        <Fields list={youFields(s.f)} f={s.f} />
+        <div id="g-you">
+          <Notes items={w.you} />
+        </div>
+        <p class="row">
+          <GoButton to="why" back>
+            戻る
+          </GoButton>
+          <GoButton to="home">次へ：物件のこと</GoButton>
+        </p>
       </div>
-      <p class="row">
-        <GoButton to="why" back>
-          戻る
-        </GoButton>
-        <GoButton to="home">次へ：物件のこと</GoButton>
-      </p>
     </section>
   );
 }
@@ -124,23 +128,25 @@ export function Home({ s }: { s: State }) {
   return (
     <section class="st" id="s-home">
       <ScreenHeading>検討している物件は</ScreenHeading>
-      <p class="eg">
-        販売資料を見ながら入れてください。わからない欄は空欄のままで大丈夫です。目安の数字で計算し、結果で「確かめること」としてお知らせします。
-      </p>
-      <Fields list={homeFields(s.f)} f={s.f} />
-      <details>
-        <summary>くわしく決めたい人向けの設定</summary>
-        <Fields list={homeExtraFields()} f={s.f} />
-      </details>
-      <div id="g-home">
-        <Notes items={w.home} />
+      <div class="card">
+        <p class="eg">
+          販売資料を見ながら入れてください。わからない欄は空欄のままで大丈夫です。目安の数字で計算し、結果で「確かめること」としてお知らせします。
+        </p>
+        <Fields list={homeFields(s.f)} f={s.f} />
+        <details>
+          <summary>くわしく決めたい人向けの設定</summary>
+          <Fields list={homeExtraFields()} f={s.f} />
+        </details>
+        <div id="g-home">
+          <Notes items={w.home} />
+        </div>
+        <p class="row">
+          <GoButton to="you" back>
+            戻る
+          </GoButton>
+          <GoButton to="money">次へ：お金のこと</GoButton>
+        </p>
       </div>
-      <p class="row">
-        <GoButton to="you" back>
-          戻る
-        </GoButton>
-        <GoButton to="money">次へ：お金のこと</GoButton>
-      </p>
     </section>
   );
 }
@@ -150,40 +156,42 @@ export function Money({ s }: { s: State }) {
   return (
     <section class="st" id="s-money">
       <ScreenHeading>お金はどう用意しますか</ScreenHeading>
-      <Fields list={moneyFields()} f={s.f} />
-      <div id="loan">
-        <div class="scroll">
-          <table>
-            <caption class="vh">借入額と毎月の返済</caption>
-            <tbody>
-              {loanRows(d, r).map((x) => (
-                <tr key={x.label}>
-                  <td>{x.strong ? <b>{x.label}</b> : x.label}</td>
-                  <td>{x.strong ? <b>{x.value}</b> : x.value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div class="card">
+        <Fields list={moneyFields()} f={s.f} />
+        <div id="loan">
+          <div class="scroll">
+            <table>
+              <caption class="vh">借入額と毎月の返済</caption>
+              <tbody>
+                {loanRows(d, r).map((x) => (
+                  <tr key={x.label}>
+                    <td>{x.strong ? <b>{x.label}</b> : x.label}</td>
+                    <td>{x.strong ? <b>{x.value}</b> : x.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <h3 class="blk-s">買う名義と税</h3>
-      <Fields list={buyerFields(s.f)} f={s.f} />
-      {s.f.buyer === 'corp' ? (
-        <p class="sm sub">
-          役員報酬、社会保険料、法人から個人へのお金の移し方は計算しません。法人の税は「法人の手元に残る額」として概算します。
+        <h3 class="blk-s">買う名義と税</h3>
+        <Fields list={buyerFields(s.f)} f={s.f} />
+        {s.f.buyer === 'corp' ? (
+          <p class="sm sub">
+            役員報酬、社会保険料、法人から個人へのお金の移し方は計算しません。法人の税は「法人の手元に残る額」として概算します。
+          </p>
+        ) : null}
+        <div id="g-money">
+          <Notes items={w.money} />
+        </div>
+        <p class="row">
+          <GoButton to="home" back>
+            戻る
+          </GoButton>
+          <GoButton to="result" judge>
+            判断する
+          </GoButton>
         </p>
-      ) : null}
-      <div id="g-money">
-        <Notes items={w.money} />
       </div>
-      <p class="row">
-        <GoButton to="home" back>
-          戻る
-        </GoButton>
-        <GoButton to="result" judge>
-          判断する
-        </GoButton>
-      </p>
     </section>
   );
 }

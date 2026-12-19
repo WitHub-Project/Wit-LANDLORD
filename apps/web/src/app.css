@@ -1,13 +1,18 @@
 /* 試作版の CSS（prototype.css）に足したもの。試作版の style 属性を、CSP を緩めずに済むようクラスに置きかえた */
 /* 夜の配色（Issue #8）: 真っ黒と真っ白の差をやわらげ、目が疲れにくい色にする。判定の色は試作版のまま */
-/* 昼の配色（Issue #10）: 真っ白はまぶしいので、少し温かみのある生成り色にする。DEC-021・DEC-022 で生成り色を明るくした */
+/* 昼の配色（DEC-023）: ホームページ Wit-Hub（withub.jp）と同じ色づかいにする。白いカードに、濃い青緑（壁・ボタン・手順バー）と
+   オレンジ（目立たせる色）。たたみ・床・水まわりの色も、その2色をうすくした色にする。判定の色（--go・--fix・--stop）は変えない */
 :root {
-  --bg: light-dark(#fefdfb, #1f2329);
-  --ink: light-dark(#1c2129, #e1e4e8);
-  --sub: light-dark(#545c68, #aab2bd);
-  --wall: light-dark(#1c2129, #b8bfc9);
-  --line: light-dark(#d5d9de, #3e4550);
+  --bg: light-dark(#ffffff, #1f2329);
+  --ink: light-dark(#14171a, #e1e4e8);
+  --sub: light-dark(#5c6168, #aab2bd);
+  --wall: light-dark(#0f4c63, #b8bfc9);
+  --line: light-dark(#e5e2db, #3e4550);
   --soft: light-dark(#f7f6f2, #272c33);
+  --tatami: light-dark(#dcebe6, #3b4720);
+  --floor: light-dark(#fcefe2, #52401c);
+  --water: light-dark(#edf3f7, #1d4152);
+  --red: light-dark(#b04c0c, #ff7a5f);
 }
 /* 本文の文字を少し太くする（Issue #8。いちばん細い 400 を 500 に） */
 body {
@@ -337,4 +342,45 @@ html {
 /* ビルドで入れておいた本文（背景の画面）を、「#」でほかの画面を開いたときだけ、描き直すまで隠す（DEC-019） */
 :root[data-pre='hide'] #app {
   visibility: hidden;
+}
+
+/* 昼の画面の組み方（DEC-023）: ホームページと同じく、ページの地はうすい生成り色にして、題目（画面の見出し）はその地に置く。
+   説明文や入力は白いカード（.card）に入れて、題目の地と分ける。夜の画面は今までどおり（.card は何も変えない） */
+:root[data-theme='light'] body {
+  background: #f7f6f2;
+}
+:root[data-theme='light'] .card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 32px);
+  margin-top: 18px;
+}
+:root[data-theme='light'] [data-screen-heading]::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-top: 0.4em;
+  background: #e47020;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) body {
+    background: #f7f6f2;
+  }
+  :root:not([data-theme='dark']) .card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(16px, 3vw, 32px);
+    margin-top: 18px;
+  }
+  :root:not([data-theme='dark']) [data-screen-heading]::after {
+    content: '';
+    display: block;
+    width: 56px;
+    height: 3px;
+    margin-top: 0.4em;
+    background: #e47020;
+  }
 }

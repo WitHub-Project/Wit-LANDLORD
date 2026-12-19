@@ -392,3 +392,212 @@ h3 {
   font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   font-weight: 700;
 }
+
+/* トップページの写真入りの見出し（DEC-025）: ホームページ Wit-Hub の最初の見出しと同じ作り。
+   写真は画面いっぱい（ヘッダーの下からの高さ）。下へ進むと、写真が角丸に縮み、文字が薄れる（hero.tsx）。
+   写真と文字の色は、昼・夜どちらの画面でも同じ（写真の上に暗い影をかけ、文字は白） */
+.hero {
+  --hdr: 147px;
+  position: relative;
+  height: 145vh;
+  height: 145svh;
+  margin-inline: calc(50% - 50vw);
+}
+.hero-stage {
+  position: sticky;
+  top: calc(var(--hdr) - 1px);
+  height: calc(100vh - var(--hdr));
+  height: calc(100svh - var(--hdr));
+  min-height: 520px;
+  max-height: 900px;
+  overflow: hidden;
+}
+.hero-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #092430;
+  box-shadow: 0 32px 80px -24px rgba(9, 36, 48, 0.45);
+  will-change: transform;
+}
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 66% 60%;
+  transform: scale(1.06);
+  will-change: transform;
+}
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      112deg,
+      rgba(7, 30, 40, 0.72) 0%,
+      rgba(10, 44, 58, 0.42) 46%,
+      rgba(15, 76, 99, 0.06) 78%,
+      rgba(7, 30, 40, 0.14) 100%
+    ),
+    linear-gradient(180deg, rgba(7, 30, 40, 0.28) 0%, rgba(7, 30, 40, 0.04) 34%, rgba(7, 30, 40, 0.66) 100%);
+}
+.hero-body {
+  position: absolute;
+  inset: 0;
+  max-width: 1080px;
+  margin: auto;
+  padding: clamp(28px, 5vw, 56px) max(20px, 3vw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hero-text {
+  max-width: 40rem;
+  color: #fff;
+  will-change: transform, opacity;
+}
+.hero-brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 0 0 clamp(18px, 3vw, 28px);
+}
+.hero-logo {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.45);
+}
+.hero-logo img {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+.hero-name {
+  font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  font-weight: 700;
+  font-size: clamp(18px, 2.2vw, 22px);
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+.hero h1 {
+  margin: 0 0 clamp(16px, 2.4vw, 22px);
+  color: #fff;
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+.hero h1 .nw {
+  white-space: nowrap;
+}
+.hero-kicker {
+  display: block;
+  margin-bottom: 0.9em;
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  font-size: clamp(12px, 1.4vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.86);
+}
+.hero-lead {
+  margin: 0 0 clamp(22px, 3vw, 32px);
+  max-width: 36em;
+  font-size: clamp(14px, 1.5vw, 16px);
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+.hero-go {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 26rem;
+}
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hero-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-btn-main {
+  border: 0;
+  background: #fff;
+  color: #0f4c63;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+}
+.hero-btn-main:hover {
+  background: #e47020;
+  color: #fff;
+}
+.hero-btn-sub {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.hero-btn-sub:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.hero-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+@media (min-width: 720px) {
+  .hero h1 {
+    font-size: clamp(2.6rem, 5vw, 3.4rem);
+    line-height: 1.24;
+  }
+  .hero-go {
+    display: flex;
+    max-width: none;
+  }
+  .hero-btn {
+    padding-inline: 28px;
+  }
+}
+@media (max-width: 600px) {
+  .hero {
+    --hdr: 134px;
+  }
+  .hero-logo {
+    padding: 6px 11px;
+  }
+  .hero-logo img {
+    height: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: auto;
+  }
+  .hero-stage {
+    position: relative;
+    top: 0;
+  }
+}

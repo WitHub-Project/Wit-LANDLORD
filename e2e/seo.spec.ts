@@ -20,6 +20,9 @@ test.describe('JavaScript なし', () => {
     await expect(page).toHaveTitle('大家さんになる前に｜不動産投資の判定ツール');
     await expect(page.locator('#s-why')).toBeVisible();
     await expect(page.locator('#s-why')).toContainText('ブラウザ内のみで完結して計算します');
+    // トップの写真入りの見出し（DEC-025）が、JavaScript なしでも出る
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.hero h1')).toBeVisible();
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
     expect(ld['@graph'].map((x: { '@type': string }) => x['@type'])).toEqual(['WebSite', 'WebApplication']);
     await expect(page.locator('footer .foot-menu a', { hasText: 'よくある質問' })).toHaveAttribute('href', '/faq');
@@ -65,4 +68,19 @@ test('「/#money」を開いたとき、入れておいた背景の画面は出�
   await expect(page.locator('#s-money')).toBeVisible();
   await expect(page.locator('#s-why')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-pre', /.*/);
+});
+
+test('トップの写真入りの見出し: 写真が読めて、「判定をはじめる」で部屋を選ぶカードへ移る（DEC-025） @cross', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const img = page.locator('.hero-img');
+  await expect(img).toBeVisible();
+  await expect.poll(() => img.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: '判定をはじめる' }).click();
+  await expect(page.locator('#s-why [data-screen-heading]')).toBeFocused();
+  await expect(page.locator('#plan')).toBeInViewport();
+  // 案内のページには出ない
+  await page.goto('/faq');
+  await expect(page.locator('.hero')).toHaveCount(0);
 });

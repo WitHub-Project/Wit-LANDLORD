@@ -5,6 +5,7 @@ import { actions, type State } from '../state';
 import { AdSlot } from '../ads';
 import { Fields, Notes, buyerFields, homeExtraFields, homeFields, moneyFields, youFields } from './forms';
 import { GoButton, ScreenHeading } from '../ui';
+import { Hero } from './hero';
 
 /** 間取り図の部屋の絵（試作版の ART を要素にしたもの） */
 const ART: preact.JSX.Element[] = [
@@ -40,56 +41,59 @@ const ART: preact.JSX.Element[] = [
 
 export function Why({ s }: { s: State }) {
   return (
-    <section class="st" id="s-why">
-      <ScreenHeading level={1}>
-        その不動産投資、
-        <br />
-        あなたに合っていますか
-      </ScreenHeading>
-      <div class="card">
-        <p class="sub lead-w">
-          同じ物件でも、買う理由がちがえば答えは変わります。まず、いちばん近い部屋を選んでください。
-        </p>
-        <p class="sub lead-w">
-          入力した家計や年収などの機微なデータは一切サーバーへ送信せず、ブラウザ内のみで完結して計算します。
-        </p>
-        <div class="plan" id="plan">
-          {BG.map((b, i) => (
-            <button
-              class="room"
-              type="button"
-              data-bg={b.id}
-              aria-pressed={s.f.bg === b.id}
-              key={b.id}
-              onClick={() => actions.selectBg(b.id)}
-            >
-              <svg viewBox="0 0 74 74" aria-hidden="true">
-                {ART[i]}
-              </svg>
-              <b>{b.t}</b>
-              <span>{b.s}</span>
-            </button>
-          ))}
+    <>
+      <Hero />
+      <section class="st" id="s-why">
+        <ScreenHeading>
+          その不動産投資、
+          <br />
+          あなたに合っていますか
+        </ScreenHeading>
+        <div class="card">
+          <p class="sub lead-w">
+            同じ物件でも、買う理由がちがえば答えは変わります。まず、いちばん近い部屋を選んでください。
+          </p>
+          <p class="sub lead-w">
+            入力した家計や年収などの機微なデータは一切サーバーへ送信せず、ブラウザ内のみで完結して計算します。
+          </p>
+          <div class="plan" id="plan">
+            {BG.map((b, i) => (
+              <button
+                class="room"
+                type="button"
+                data-bg={b.id}
+                aria-pressed={s.f.bg === b.id}
+                key={b.id}
+                onClick={() => actions.selectBg(b.id)}
+              >
+                <svg viewBox="0 0 74 74" aria-hidden="true">
+                  {ART[i]}
+                </svg>
+                <b>{b.t}</b>
+                <span>{b.s}</span>
+              </button>
+            ))}
+          </div>
+          <h3>
+            <label htmlFor="memo">あなたの事情を、自分の言葉で（書かなくても進めます）</label>
+          </h3>
+          <p class="sm sub" id="memo-h">
+            例：「職場に来た営業の人に、節税になるとすすめられた。妻は反対している」。気になる言葉を拾って、助言に反映します。この欄の文章も、端末の外には送りません。
+          </p>
+          <textarea
+            id="memo"
+            maxLength={600}
+            aria-describedby="memo-h"
+            value={s.f.memo ?? ''}
+            onInput={(e) => actions.setMemo(e.currentTarget.value)}
+          />
+          <p class="row">
+            <GoButton to="you">次へ：あなたのこと</GoButton>
+          </p>
+          <AdSlot />
         </div>
-        <h3>
-          <label htmlFor="memo">あなたの事情を、自分の言葉で（書かなくても進めます）</label>
-        </h3>
-        <p class="sm sub" id="memo-h">
-          例：「職場に来た営業の人に、節税になるとすすめられた。妻は反対している」。気になる言葉を拾って、助言に反映します。この欄の文章も、端末の外には送りません。
-        </p>
-        <textarea
-          id="memo"
-          maxLength={600}
-          aria-describedby="memo-h"
-          value={s.f.memo ?? ''}
-          onInput={(e) => actions.setMemo(e.currentTarget.value)}
-        />
-        <p class="row">
-          <GoButton to="you">次へ：あなたのこと</GoButton>
-        </p>
-        <AdSlot />
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
@@ -107,7 +111,9 @@ export function You({ s }: { s: State }) {
     <section class="st" id="s-you">
       <ScreenHeading>あなたのことを教えてください</ScreenHeading>
       <div class="card">
-        <p class="eg">いま入っている数字は、選んだ背景に合わせた見本です。ご自分の数字に書きかえてください。</p>
+        <p class="eg">
+          いま入っている数字は、選んだ背景に合わせた見本です。ご自分の数字に書きかえてください。
+        </p>
         <Fields list={youFields(s.f)} f={s.f} />
         <div id="g-you">
           <Notes items={w.you} />

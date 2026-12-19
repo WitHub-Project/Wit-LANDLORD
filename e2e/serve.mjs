@@ -8,6 +8,7 @@ const port = Number(process.argv[3] ?? 4173);
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.js': 'text/javascript',
   '.css': 'text/css',
 };

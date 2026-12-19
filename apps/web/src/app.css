@@ -590,13 +590,9 @@ h3 {
 :root:has(.hero):not([data-hero='scrolled']) .top .brand .brand-l b {
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
-:root:has(.hero):not([data-hero='scrolled']) .brand-logo {
-  padding: 6px 12px;
-  background: #fff;
-  border-radius: 10px;
-}
+/* 写真の上では、ロゴを白い札にのせず、元の色のまま薄い影をつける（DEC-028） */
 :root:has(.hero):not([data-hero='scrolled']) .brand-logo img {
-  filter: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
 }
 :root:has(.hero):not([data-hero='scrolled']) .top .halls {
   border-color: rgba(255, 255, 255, 0.55);
@@ -619,9 +615,4 @@ h3 {
 :root:has(.hero):not([data-hero='scrolled']) .top .halls a:focus-visible {
   outline: 3px solid #fff;
   outline-offset: -3px;
-}
-@media (max-width: 600px) {
-  :root:has(.hero):not([data-hero='scrolled']) .brand-logo {
-    padding: 5px 9px;
-  }
 }

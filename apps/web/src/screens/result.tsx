@@ -69,31 +69,31 @@ function Verdict({ d, j, s }: { d: Norm; j: JudgeResult; s: State }) {
             {u.join('・')}は目安の数字で計算しています。
           </p>
         ) : null}
-      </div>
-      <div class="blk">
-        <h3>{fl.title}</h3>
-        <div
-          class="flow"
-          role="img"
-          aria-label={`家賃の内訳。${fl.key.map((k) => `${k.label}${k.value}`).join('、')}`}
-        >
-          {fl.parts.map((p) =>
-            p.value > 0 ? (
-              <i
-                key={p.label}
-                style={{ width: `${(p.value / fl.total) * 100}%`, background: `var(--${p.color})` }}
-              />
-            ) : null,
-          )}
-        </div>
-        <div class="key">
-          {fl.key.map((k) => (
-            <div key={k.label}>
-              <i style={{ background: `var(--${k.color})` }} />
-              <span>{k.label}</span>
-              <b>{k.value}</b>
-            </div>
-          ))}
+        <div class="blk">
+          <h3>{fl.title}</h3>
+          <div
+            class="flow"
+            role="img"
+            aria-label={`家賃の内訳。${fl.key.map((k) => `${k.label}${k.value}`).join('、')}`}
+          >
+            {fl.parts.map((p) =>
+              p.value > 0 ? (
+                <i
+                  key={p.label}
+                  style={{ width: `${(p.value / fl.total) * 100}%`, background: `var(--${p.color})` }}
+                />
+              ) : null,
+            )}
+          </div>
+          <div class="key">
+            {fl.key.map((k) => (
+              <div key={k.label}>
+                <i style={{ background: `var(--${k.color})` }} />
+                <span>{k.label}</span>
+                <b>{k.value}</b>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

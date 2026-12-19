@@ -39,7 +39,13 @@ try {
   const m = await vite.ssrLoadModule('/src/prerender.tsx');
 
   // ホーム（背景の画面）
-  const home = withBody(template, m.renderRoute({ step: 0, page: null }));
+  // いちばん大きく出る写真（DEC-025）を、本文やスクリプトより先に読みはじめるよう、head の早いところで先読みする（DEC-029）。
+  // 値は img と同じ（同じ値でないと、先読みした写真が使われずに2回読む）
+  const preload =
+    `<link rel="preload" as="image" href="${attr(m.HERO_SRC)}" imagesrcset="${attr(m.HERO_SRCSET)}"` +
+    ` imagesizes="${attr(m.HERO_SIZES)}" fetchpriority="high" />`;
+  let home = swap(template, /<link rel="canonical" href="[^"]*"\s*\/?>/, (c) => `${c}\n    ${preload}`, 'canonical');
+  home = withBody(home, m.renderRoute({ step: 0, page: null }));
   writeFileSync(resolve(dist, 'index.html'), home);
   console.log('prerender: index.html');
 

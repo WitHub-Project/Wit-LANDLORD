@@ -153,7 +153,15 @@ export function App({ initial }: { initial?: Route } = {}) {
             この判定は、入力された数字と決まった計算ルールによる目安です。投資の成果を約束するものではなく、金融・税務・法律の専門的な助言に代わるものでもありません。契約の前に、宅地建物取引士・税理士・ファイナンシャルプランナーなどに確かめてください。税金はどの名義でも概算です。
           </p>
           <p class="brandmark">
-            <img src="logo.png" alt="Wit LANDLORD（運営）" width={207} height={36} />
+            {/* いちばん下にあるので、画面に近づいてから読む */}
+            <img
+              src="logo.png"
+              alt="Wit LANDLORD（運営）"
+              width={207}
+              height={36}
+              loading="lazy"
+              decoding="async"
+            />
           </p>
         </footer>
       </main>

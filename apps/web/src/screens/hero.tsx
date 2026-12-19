@@ -8,6 +8,11 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { pageHref } from '../routes';
 
+// 写真のファイルと、幅ごとの選び方。トップの HTML の先読み（scripts/prerender.mjs）も同じ値を使う
+export const HERO_SRC = '/hero/hero-1440.webp';
+export const HERO_SRCSET = '/hero/hero-960.webp 960w, /hero/hero-1440.webp 1440w, /hero/hero-1920.webp 1920w';
+export const HERO_SIZES = '(max-width: 600px) 1300px, 100vw';
+
 export function Hero() {
   const runway = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -91,9 +96,9 @@ export function Hero() {
           <img
             class="hero-img"
             ref={img}
-            src="/hero/hero-1440.webp"
-            srcset="/hero/hero-960.webp 960w, /hero/hero-1440.webp 1440w, /hero/hero-1920.webp 1920w"
-            sizes="(max-width: 600px) 1300px, 100vw"
+            src={HERO_SRC}
+            srcset={HERO_SRCSET}
+            sizes={HERO_SIZES}
             width={1440}
             height={810}
             alt=""

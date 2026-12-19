@@ -210,7 +210,7 @@ base-uri 'none'; object-src 'none'; frame-ancestors 'none';
 require-trusted-types-for 'script'; trusted-types 'none';
 upgrade-insecure-requests
 ```
-- そのほかのヘッダー: `Strict-Transport-Security`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin`、`Permissions-Policy`（使わない機能を止める。広告の要件と調整）、`Cross-Origin-Opener-Policy: same-origin`、index.html は `Cache-Control: no-cache`。
+- そのほかのヘッダー: `Strict-Transport-Security`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin`、`Permissions-Policy`（使わない機能を止める。広告の要件と調整）、`Cross-Origin-Opener-Policy: same-origin`、index.html は `Cache-Control: no-cache`。写真・ロゴ・アイコンは1日キャッシュ（DEC-029）。
 - **広告**: `<iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin" loading="lazy" title="広告">`。allow-same-origin と allow-top-navigation は付けない。大きさは固定（高さを伝える postMessage を受け取らないため）。画面 ID を渡さない。親ページは message を受け取らない。
 - **/collect**: `track(イベント)` → `navigator.sendBeacon('/collect')` → Worker が `@ooya/schema` の許可リストで照合 → 合うものだけ Sink へ。IP・User-Agent は転送しない。中身をログに出さない。
 - **/contact**: 同じオリジンからか確認 → 大きさの上限 → 検証 → ハニーポット → 回数制限 → 受付番号 → メール転送 → 応答。本文はログに出さず、保存もしない。

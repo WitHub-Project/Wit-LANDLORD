@@ -53,6 +53,13 @@ const noCache = files.flatMap((f) => {
   const path = name === 'index' ? '/' : `/${name}`;
   return [path, '  Cache-Control: no-cache', `/${f}`, '  Cache-Control: no-cache'];
 });
+// 写真とロゴなどの画像は、ファイル名にハッシュがないので長くは持たせないが、1日はそのまま使わせ、
+// そのあと1週間は古いものを出しながら裏で確かめさせる（再訪問のたびに確かめる往復を減らす。DEC-029）。
+// 中身を替えるときに、すぐ反映したい画像はファイル名を変える
+const images = ['/hero/*', '/logo.png', '/ogp.png', '/favicon.png', '/apple-touch-icon.png'].flatMap((p) => [
+  p,
+  '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+]);
 const headers = [
   '/*',
   `  Content-Security-Policy: ${csp.header}`,
@@ -62,6 +69,7 @@ const headers = [
   '  Cross-Origin-Opener-Policy: same-origin',
   '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
   ...noCache,
+  ...images,
   '',
 ].join('\n');
 writeFileSync(resolve(dist, '_headers'), headers);

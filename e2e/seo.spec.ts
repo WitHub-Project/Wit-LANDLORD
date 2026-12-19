@@ -23,6 +23,13 @@ test.describe('JavaScript なし', () => {
     // トップの写真入りの見出し（DEC-025）が、JavaScript なしでも出る
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('.hero h1')).toBeVisible();
+    // 写真の先読み（DEC-029）: img と同じ値で、head に1つだけ
+    const pre = page.locator('head link[rel="preload"][as="image"]');
+    await expect(pre).toHaveCount(1);
+    const img = page.locator('.hero-img');
+    await expect(pre).toHaveAttribute('href', (await img.getAttribute('src'))!);
+    await expect(pre).toHaveAttribute('imagesrcset', (await img.getAttribute('srcset'))!);
+    await expect(pre).toHaveAttribute('imagesizes', (await img.getAttribute('sizes'))!);
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
     expect(ld['@graph'].map((x: { '@type': string }) => x['@type'])).toEqual(['WebSite', 'WebApplication']);
     await expect(page.locator('footer .foot-menu a', { hasText: 'よくある質問' })).toHaveAttribute('href', '/faq');
@@ -44,6 +51,8 @@ test.describe('JavaScript なし', () => {
         `https://landlord.withub.jp/${id}`,
       );
       await expect(page.locator('meta[name="robots"]')).toHaveCount(id === 'settings' ? 1 : 0);
+      // 写真のないページでは、写真を先読みしない（DEC-029）
+      await expect(page.locator('link[rel="preload"]')).toHaveCount(0);
       const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
       expect(ld['@type']).toBe('BreadcrumbList');
     });

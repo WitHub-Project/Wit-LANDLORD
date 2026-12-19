@@ -468,33 +468,6 @@ h3 {
   color: #fff;
   will-change: transform, opacity;
 }
-.hero-brand {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  margin: 0 0 clamp(18px, 3vw, 28px);
-}
-.hero-logo {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 14px;
-  background: #fff;
-  border-radius: 10px;
-  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.45);
-}
-.hero-logo img {
-  display: block;
-  height: 26px;
-  width: auto;
-}
-.hero-name {
-  font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-  font-weight: 700;
-  font-size: clamp(18px, 2.2vw, 22px);
-  letter-spacing: 0.08em;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-}
 .hero h1 {
   margin: 0 0 clamp(16px, 2.4vw, 22px);
   color: #fff;
@@ -592,12 +565,6 @@ h3 {
 @media (max-width: 600px) {
   .hero {
     --hdr: var(--top-h, 134px);
-  }
-  .hero-logo {
-    padding: 6px 11px;
-  }
-  .hero-logo img {
-    height: 20px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

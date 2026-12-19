@@ -1,5 +1,6 @@
 // トップページ（背景の画面）の写真入りの大きな見出し（DEC-025）。
-// ホームページ Wit-Hub（withub.jp）の最初の見出しと同じ作り: 画面いっぱいの写真の上に、ロゴ・題名・見出し・説明・2つのボタン。
+// ホームページ Wit-Hub（withub.jp）の最初の見出しと同じ作り: 画面いっぱいの写真の上に、小見出し・見出し・説明・2つのボタン。
+// ロゴと題名は、写真に重ねたヘッダーに出る（DEC-026）。
 // 下へ進むと、写真が角丸に縮みながら少し引いて、見出しの文字が上へ動きながら薄れていく（動きを減らす設定では動かさない）。
 // 写真は画面のいちばん上から始め、上部のヘッダー（サイト名・ロゴ・手順バー）を写真に重ねる（DEC-026）。
 // 少しでも下へ進んだら、ヘッダーはふだんの白い地に戻る（html の data-hero="scrolled"。app.css）。
@@ -102,12 +103,6 @@ export function Hero() {
           <div class="hero-shade" aria-hidden="true" />
           <div class="hero-body">
             <div class="hero-text" ref={text}>
-              <p class="hero-brand">
-                <span class="hero-logo">
-                  <img src="/logo.png" alt="Wit LANDLORD" width={183} height={32} />
-                </span>
-                <span class="hero-name">大家さんになる前に</span>
-              </p>
               <h1 id="hero-heading">
                 <span class="hero-kicker">不動産投資をはじめて考える人のための、無料の判定ツール</span>
                 <span class="nw">営業トークより、</span>

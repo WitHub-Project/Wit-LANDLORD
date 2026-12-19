@@ -384,3 +384,11 @@ html {
     background: #e47020;
   }
 }
+
+/* 見出しの書体（DEC-024）: ホームページ Wit-Hub と同じ明朝体（Shippori Mincho の700）にする。本文・ボタンは Zen Kaku Gothic New のまま */
+h1,
+h2,
+h3 {
+  font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  font-weight: 700;
+}

@@ -45,7 +45,7 @@ export function External({ back }: { back: () => void }) {
                 <td>
                   書体ファイルの取得のための通信（IPアドレス、ブラウザの種類など、通信に必ず付く情報）。ページの中身は送りません
                 </td>
-                <td>画面を読みやすい書体（Zen Kaku Gothic New）で表示するため</td>
+                <td>画面を読みやすい書体（本文の Zen Kaku Gothic New と、見出しの Shippori Mincho）で表示するため</td>
               </tr>
               {a ? (
                 <tr>

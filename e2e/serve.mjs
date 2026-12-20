@@ -11,6 +11,8 @@ const TYPES = {
   '.webp': 'image/webp',
   '.js': 'text/javascript',
   '.css': 'text/css',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 createServer((req, res) => {

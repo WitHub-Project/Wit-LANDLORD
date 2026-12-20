@@ -2,6 +2,16 @@
 
 設計書・計画と違う判断や、計画の決定ゲート（D-xx）で決まったことを、新しいものから順に書く。
 
+## DEC-030 2026-12-20 書体を Google Fonts から読まず、このサイトから配る（計画 D-11 を「自前配信」に決定）
+- ユーザーの指示（Google Fonts をやめたときの不具合を聞いたうえで「サイトの中に移す」）で、書体（Zen Kaku Gothic New の500・700・900、見出しの Shippori Mincho の700）をこのサイトから配るようにした。
+  - **書体ファイル**: 中身は Google Fonts と同じ。Google が文字の範囲ごとに小分けにした woff2（485 ファイル、あわせて約9MB）を `apps/web/public/fonts/` に置き、使う文字の範囲のファイルだけをブラウザが読む。`apps/web/public/fonts.css` は Google Fonts の CSS の url() を `/fonts/` に書きかえたもの（約430KB。配るときは圧縮される）。HTML には埋めこまず、`<link rel="stylesheet" href="/fonts.css">` で読む（postbuild.mjs が確かめる）。
+  - **取ってき方**: `tools/fonts/fetch-fonts.mjs` を GitHub Actions の「書体ファイルの取得」（`.github/workflows/fonts.yml`）で動かし、動かした枝にコミットする。main では動かさない。書体を入れ直したいときも、これを枝で動かす（Google 側の書体の直しは自動では入らない）。
+  - **ライセンス**: どちらも SIL Open Font License 1.1。ライセンスの文（`OFL-ZenKakuGothicNew.txt`・`OFL-ShipporiMincho.txt`）を書体ファイルと同じ `/fonts/` に置いた。
+  - **キャッシュ**: `/fonts/*` は1年（`immutable`。ファイル名に Google の版と元の名前が入り、中身が変われば名前も変わる）、`/fonts.css` は1日（画像と同じ）。
+  - **CSP**: `style-src` と `font-src` から Google Fonts を外し、自ドメイン（`'self'`）だけにした。`preconnect` も外した。
+  - **外部送信について**: 送信先の表から Google Fonts の行を、「送信を止めたいとき」から書体の項を外した。公開版では、外への通信はお問い合わせ（送信ボタンを押したとき）だけになる。アクセス解析と広告がないときは「送信を止めたいとき」の見出しも出さない。
+- 見た目は変わらない（同じ書体ファイル）。外部の送信先は1つ減り、増えたものはない。端末に保存するデータは変わらない。
+
 ## DEC-029 2026-12-19 見た目と文言を変えずに、表示の速さと検索向けの情報を整える
 - ユーザーの指示（「このサイトのSEO対策があれば、実行してほしい。」）で、見た目・文言が変わらない技術的な手直しだけを入れた。見た目や文言が変わる案と読み物ページは、ユーザーが選んでから入れる。
   - **トップの写真の先読み**: トップ（`dist/index.html`）の head の早いところ（canonical の次）に、写真の `<link rel="preload" as="image">` を置く（`imagesrcset`・`imagesizes` は img と同じ値。`fetchpriority="high"`）。HTML に埋め込んだ大きなスクリプトとスタイルより前で読みはじめるので、いちばん大きく出る写真（LCP）が早く出る。値は `screens/hero.tsx` の定数を `prerender.mjs` からも使う。案内のページには置かない。

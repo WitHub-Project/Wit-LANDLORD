@@ -20,8 +20,9 @@ export function buildCsp({ scriptHashes, styleHashes, collectUrl, contactUrl, ad
   const common = [
     "default-src 'none'",
     `script-src ${scriptHashes.join(' ')}`,
-    `style-src ${styleHashes.join(' ')} https://fonts.googleapis.com`,
-    'font-src https://fonts.gstatic.com',
+    // 書体はこのサイトの /fonts/ から配る（DEC-030）
+    `style-src 'self' ${styleHashes.join(' ')}`,
+    "font-src 'self'",
     "img-src 'self' data:",
     `connect-src ${connect.length ? connect.join(' ') : "'none'"}`,
     `frame-src ${frame.length ? frame.join(' ') : "'none'"}`,

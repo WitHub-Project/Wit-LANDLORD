@@ -29,12 +29,14 @@ async function useWholeTool(page: Page) {
   await page.locator('#adv label.chk input').first().check();
 }
 
-test('最後まで使っても、外へ出る通信は書体の取得だけ（公開版） @cross', async ({ page }) => {
+test('最後まで使っても、外へ出る通信はない（書体もこのサイトから読む。DEC-030）（公開版） @cross', async ({ page }) => {
   const reqs = record(page);
   await openWith(page, sample('sales'), 'why');
   await useWholeTool(page);
   const external = reqs.map((r) => new URL(r.url())).filter((u) => u.origin !== 'http://127.0.0.1:4173');
-  for (const u of external) expect(['fonts.googleapis.com', 'fonts.gstatic.com']).toContain(u.hostname);
+  expect(external.map((u) => u.href)).toEqual([]);
+  // 書体はこのサイトの /fonts/ から読んでいる
+  expect(reqs.some((r) => /\/fonts\/[^/]+\.woff2$/.test(new URL(r.url()).pathname))).toBe(true);
   for (const r of reqs) {
     const all = r.url() + (r.postData() ?? '');
     expect(all).not.toContain(CANARY_NUM);
@@ -91,8 +93,9 @@ test('CSP が、許していない外部スクリプトと通信を止める', a
 test('「外部送信について」が、実際の送信先と一致する（公開版）', async ({ page }) => {
   await openWith(page, sample('old'), 'external');
   const table = page.locator('#s-external table').first();
-  await expect(table.locator('tbody tr')).toHaveCount(2);
-  await expect(table).toContainText('Google Fonts');
+  await expect(table.locator('tbody tr')).toHaveCount(1);
+  // 書体はこのサイトから配るので、送信先に Google Fonts は出ない（DEC-030）
+  await expect(page.locator('#s-external')).not.toContainText('Google Fonts');
   await expect(table).toContainText('Google Apps Script');
   await expect(page.locator('#s-external')).toContainText('アクセス解析・広告は、いまは行っていません');
   await openWith(page, sample('old'), 'privacy');

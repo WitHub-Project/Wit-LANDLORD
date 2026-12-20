@@ -2,7 +2,7 @@
 // Content-Security-Policy を meta として書き込む（ヘッダーを付けられない配信先でも効くように。DEC-004）。
 // Cloudflare で配るときは、同じ内容（meta では使えない frame-ancestors も含む）を _headers で付ける（DEC-013）。
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
@@ -12,6 +12,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '..', process.env.OUT_DIR || 'dist');
 const files = readdirSync(dist).filter((f) => f.endsWith('.html'));
 if (!files.includes('index.html')) throw new Error('index.html がない');
+if (!existsSync(resolve(dist, 'fonts.css'))) throw new Error('書体の fonts.css がない（DEC-030）');
 const pages = Object.fromEntries(files.map((f) => [f, readFileSync(resolve(dist, f), 'utf8')]));
 const env = { ...loadEnv('production', resolve(here, '..'), 'VITE_'), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('VITE_'))) };
 
@@ -27,6 +28,9 @@ for (const [f, html] of Object.entries(pages)) {
     throw new Error(`${f}: インラインのイベント属性がある`);
   if (/\sstyle="/.test(html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')))
     throw new Error(`${f}: style 属性がある（CSP で止まる）`);
+  // 書体の CSS は埋めこまずに読む（埋めこむと、どの HTML も 400KB あまり重くなる。DEC-030）
+  if (/@font-face/.test(html) || !/<link rel="stylesheet" href="(\.)?\/fonts\.css"/.test(html))
+    throw new Error(`${f}: 書体の CSS（/fonts.css）の読み込みが思っていた形ではない`);
   for (const m of scripts) scriptHashes.add(sha(m[1]));
   for (const m of styles) styleHashes.add(sha(m[1]));
 }
@@ -60,6 +64,14 @@ const images = ['/hero/*', '/logo.png', '/ogp.png', '/favicon.png', '/apple-touc
   p,
   '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
 ]);
+// 書体（DEC-030）: /fonts/ の書体ファイルは、名前に Google の版と元の名前が入り、中身が変われば名前も変わるので長く持たせる。
+// どの書体ファイルを使うかを書いた fonts.css は、画像と同じ1日にする
+const fonts = [
+  '/fonts/*',
+  '  Cache-Control: public, max-age=31536000, immutable',
+  '/fonts.css',
+  '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+];
 const headers = [
   '/*',
   `  Content-Security-Policy: ${csp.header}`,
@@ -70,6 +82,7 @@ const headers = [
   '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
   ...noCache,
   ...images,
+  ...fonts,
   '',
 ].join('\n');
 writeFileSync(resolve(dist, '_headers'), headers);

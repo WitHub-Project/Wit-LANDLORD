@@ -1,7 +1,8 @@
 // 書体ファイルを Google Fonts から取ってきて、apps/web/public/fonts/ に置く（DEC-030。計画 D-11「自前配信」）。
 // 書体の中身は Google Fonts と同じ（Google が文字の範囲ごとに小分けにした woff2 を、そのまま使う）。
 // GitHub Actions の「書体ファイルの取得」（.github/workflows/fonts.yml）から動かす。書体を入れ直したいときも、これを動かす。
-// - fonts.css: Google Fonts の CSS の url() を、このサイトの /fonts/ に書きかえたもの
+// - apps/web/public/fonts.css: Google Fonts の CSS の url() を、このサイトの /fonts/ に書きかえたもの
+//   （書体ファイルとはキャッシュの長さが違うので、/fonts/ の外に置く）
 // - *.woff2: 文字の範囲ごとの書体ファイル。名前に Google の版と元の名前を入れるので、中身が変われば名前も変わる
 // - OFL-*.txt: 書体のライセンス（SIL Open Font License。書体と一緒に置く決まり）
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -35,6 +36,7 @@ if (urls.length < 50 || faces !== urls.length || !css.includes('unicode-range'))
 // 前の書体ファイルを消してから置く（このフォルダには、このスクリプトが作るものだけを置く）
 mkdirSync(out, { recursive: true });
 for (const f of readdirSync(out)) if (/\.(woff2|css|txt)$/.test(f)) rmSync(resolve(out, f));
+const cssFile = resolve(out, '..', 'fonts.css');
 
 const names = new Map();
 let bytes = 0;
@@ -52,7 +54,7 @@ let local = css;
 for (const [url, name] of names) local = local.split(`url(${url})`).join(`url(/fonts/${name})`);
 if (/fonts\.gstatic\.com/.test(local)) throw new Error('書きかえ残しがある');
 writeFileSync(
-  resolve(out, 'fonts.css'),
+  cssFile,
   `/* 書体（DEC-030）。tools/fonts/fetch-fonts.mjs が Google Fonts から作った。手で直さない */\n${local}`,
 );
 for (const [file, url] of Object.entries(LICENSES)) writeFileSync(resolve(out, file), await get(url, 'text'));

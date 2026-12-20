@@ -1,0 +1,29 @@
+# 書体ファイルを Google Fonts から取ってきて、動かした枝にコミットする（DEC-030）。
+# 手で動かすときだけ動く。main では動かさない（枝で CI を通してから main に入れる）。
+name: 書体ファイルの取得
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    name: 書体ファイルを取ってきてコミットする
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tools/fonts/fetch-fonts.mjs
+      - name: コミット
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apps/web/public/fonts
+          if git diff --cached --quiet; then echo '変わりなし'; exit 0; fi
+          git commit -m '書体ファイルを Google Fonts から取りこむ（DEC-030）'
+          git push

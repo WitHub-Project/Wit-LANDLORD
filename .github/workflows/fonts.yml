@@ -1,8 +1,12 @@
 # 書体ファイルを Google Fonts から取ってきて、動かした枝にコミットする（DEC-030）。
-# 手で動かすときだけ動く。main では動かさない（枝で CI を通してから main に入れる）。
+# main 以外の枝で tools/fonts/ を変えて push したときと、手で動かしたときに動く。
+# main では動かさない（枝で CI を通してから main に入れる）。
 name: 書体ファイルの取得
 
 on:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/fonts/**', '.github/workflows/fonts.yml']
   workflow_dispatch:
 
 permissions:

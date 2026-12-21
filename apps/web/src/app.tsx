@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { actions, useStore } from './state';
 import { track } from './net/analytics';
+import { sendPageView } from './net/ga';
 import { Why, You, Home, Money } from './screens/inputs';
 import { Result } from './screens/result';
 import { Story } from './screens/story';
@@ -63,6 +64,7 @@ export function App({ initial }: { initial?: Route } = {}) {
       actions.markSeen(route.step);
       track('screen_view', { screen: id });
     } else if (route.page === 'contact') track('screen_view', { screen: 'contact' });
+    sendPageView(route);
     scrollTo(0, 0);
     if (first.current) first.current = false;
     else

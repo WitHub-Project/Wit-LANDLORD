@@ -2,6 +2,16 @@
 
 設計書・計画と違う判断や、計画の決定ゲート（D-xx）で決まったことを、新しいものから順に書く。
 
+## DEC-031 2026-12-21 アクセス解析に Google アナリティクス（GA4）を使う（計画 D-04 を決定）
+- ユーザーの指示（「Google アナリティクスは例外でいい」）で、外部の送信先に Google アナリティクスを足した。測定 ID は `apps/web/.env.production` の `VITE_GA_ID`（公開される値）。
+  - **送り方**: `apps/web/src/net/ga.ts` が、GA4 のタグと同じ `https://www.google-analytics.com/g/collect` に直接送る。Google のタグ（gtag.js）は読みこまない。入力欄を読めてしまうことと、CSP の `trusted-types 'none'` で動かないことが理由。寄り添いノート（ADR-0013）と同じやり方。
+  - **送るもの**: 開いた画面のパスと題名、参照元のドメイン、端末ごと・回ごとのランダムな番号。入力・判定・点数・助言は送らない。`judge_run` などのほかのイベントも送らない。Cookie は使わない。
+  - **本番だけ**: `https://landlord.withub.jp` で開いたときだけ送る。手元の確認と E2E からは送らない。
+  - **止め方**: 設定の画面に「アクセス解析に協力する」を足した。外すとランダムな番号も消す。
+  - **CSP**: `connect-src` に `https://www.google-analytics.com` を足した。`script-src` は変えない。
+  - **外部送信について**: 送信先の表に Google アナリティクスの行を足し、止め方を書いた。
+- 直接送るので、IPアドレスは Google に届く（設計書の「IPアドレスは転送しない」は `/collect` を使うときの決まり）。タグを使わないので、GA4 の「拡張計測機能」（スクロールなど）は動かない。
+
 ## DEC-030 2026-12-20 書体を Google Fonts から読まず、このサイトから配る（計画 D-11 を「自前配信」に決定）
 - ユーザーの指示（Google Fonts をやめたときの不具合を聞いたうえで「サイトの中に移す」）で、書体（Zen Kaku Gothic New の500・700・900、見出しの Shippori Mincho の700）をこのサイトから配るようにした。
   - **書体ファイル**: 中身は Google Fonts と同じ。Google が文字の範囲ごとに小分けにした woff2（485 ファイル、あわせて約9MB）を `apps/web/public/fonts/` に置き、使う文字の範囲のファイルだけをブラウザが読む。`apps/web/public/fonts.css` は Google Fonts の CSS の url() を `/fonts/` に書きかえたもの（約430KB。配るときは圧縮される）。HTML には埋めこまず、`<link rel="stylesheet" href="/fonts.css">` で読む（postbuild.mjs が確かめる）。

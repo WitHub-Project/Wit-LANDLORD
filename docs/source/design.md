@@ -544,6 +544,8 @@ IRR は、割引率 −95%〜300% の範囲に答えがないとき「計算で�
 
 - 利用者の区別には、端末で作るランダムなID（ooya-cid）だけを使う。
 
+- 例外（2026-12-21 DEC-031）：公開版は /collect を使わず、画面から Google アナリティクス（GA4）へ直接送る。送るのは開いた画面の種類（パスと題名）・参照元のドメイン・ランダムな番号だけで、下の表の screen_view に当たるもののほかは送らない。Google のタグ（gtag.js）は置かない。直接送るので、IPアドレスは Google に届く。設定の画面で止められる。
+
 | イベント名 | 送るとき | 一緒に送る値 |
 |----|----|----|
 | screen_view | 画面を開いた | 画面ID（why〜advice、contact） |
@@ -580,7 +582,7 @@ IRR は、割引率 −95%〜300% の範囲に答えがないとき「計算で�
 | 設定 | 許すもの |
 |----|----|
 | script-src | 自ドメインと、ページ内の決まったスクリプト（ハッシュ指定）だけ |
-| connect-src | 自ドメイン（/collect、/contact）と、お問い合わせの送り先（`script.google.com` と、その応答の転送先 `script.googleusercontent.com`。DEC-017）だけ |
+| connect-src | 自ドメイン（/collect、/contact）と、お問い合わせの送り先（`script.google.com` と、その応答の転送先 `script.googleusercontent.com`。DEC-017）と、Google アナリティクス（`www.google-analytics.com`。DEC-031）だけ |
 | frame-src | 広告用の別ドメインだけ |
 | form-action | 自ドメインだけ |
 | font-src、style-src | 自ドメインだけ（2026-12-20 DEC-030。それまでは Google Fonts も） |

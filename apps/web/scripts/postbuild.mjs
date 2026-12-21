@@ -42,6 +42,7 @@ const csp = buildCsp({
   collectUrl: env.VITE_COLLECT_URL,
   contactUrl: env.VITE_CONTACT_URL,
   adOrigin: env.VITE_AD_ORIGIN,
+  gaId: env.VITE_GA_ID,
 });
 const meta = `<meta http-equiv="Content-Security-Policy" content="${csp.meta}">`;
 for (const [f, html] of Object.entries(pages)) {

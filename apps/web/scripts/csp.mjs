@@ -13,8 +13,10 @@ const originOf = (u) => {
 // Google Apps Script のウェブアプリは、POST の応答を script.googleusercontent.com へ転送する（DEC-017）。
 const REDIRECTS = { 'https://script.google.com': ['https://script.googleusercontent.com'] };
 
-export function buildCsp({ scriptHashes, styleHashes, collectUrl, contactUrl, adOrigin }) {
-  const origins = [originOf(collectUrl), originOf(contactUrl)].filter(Boolean);
+export function buildCsp({ scriptHashes, styleHashes, collectUrl, contactUrl, adOrigin, gaId }) {
+  // Google アナリティクスは送り先だけを許す。Google のスクリプト（gtag.js）は許さない（DEC-031）
+  const ga = gaId ? 'https://www.google-analytics.com' : null;
+  const origins = [originOf(collectUrl), originOf(contactUrl), ga].filter(Boolean);
   const connect = [...new Set(origins.flatMap((o) => [o, ...(REDIRECTS[o] ?? [])]))];
   const frame = adOrigin ? [originOf(adOrigin)] : [];
   const common = [

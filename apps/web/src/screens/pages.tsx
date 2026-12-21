@@ -4,6 +4,7 @@ import { COMMON_FIELDS_DOC, EVENT_DOCS } from '@ooya/schema';
 import { config } from '../config';
 import { analyticsEnabled } from '../net/analytics';
 import { contactEnabled, isAppsScript } from '../net/contact';
+import { gaConfigured } from '../net/ga';
 import { ScreenHeading } from '../ui';
 
 export function BackRow({ back }: { back: () => void }) {
@@ -18,6 +19,7 @@ export function BackRow({ back }: { back: () => void }) {
 
 export function External({ back }: { back: () => void }) {
   const a = analyticsEnabled();
+  const ga = gaConfigured();
   const ad = config.adOrigin !== '';
   const c = contactEnabled();
   const gas = isAppsScript(config.contactUrl);
@@ -30,7 +32,7 @@ export function External({ back }: { back: () => void }) {
           <b>判定ツールに入れた数字・選択肢・自由記入と、判定・点数・助言は、どこにも送りません。</b>
           計算はすべて、あなたの端末の中で行います。
         </p>
-        {a || ad || c ? (
+        {a || ga || ad || c ? (
           <div class="scroll">
             <table class="doc-t">
               <thead>
@@ -41,6 +43,16 @@ export function External({ back }: { back: () => void }) {
                 </tr>
               </thead>
               <tbody>
+                {ga ? (
+                  <tr>
+                    <td>Google アナリティクス（Google LLC）</td>
+                    <td>
+                      開いた画面の種類（「あなた」「判断」「よくある質問」など）、開いた日時、このサイトに来る前のサイトのドメイン、端末ごと・開いた回ごとのランダムな番号と、通信に必ず付く情報（IPアドレスやブラウザの種類など）。Cookie
+                      は使わず、Google のスクリプトも読みこみません
+                    </td>
+                    <td>どの画面がどれくらい使われているかを知り、サイトを良くするため</td>
+                  </tr>
+                ) : null}
                 {a ? (
                   <tr>
                     <td>
@@ -82,9 +94,9 @@ export function External({ back }: { back: () => void }) {
             </table>
           </div>
         ) : null}
-        {!a || !ad || !c ? (
+        {(!a && !ga) || !ad || !c ? (
           <p class="sm sub">
-            {[!a ? 'アクセス解析' : '', !ad ? '広告' : '', !c ? 'お問い合わせの送信' : '']
+            {[!a && !ga ? 'アクセス解析' : '', !ad ? '広告' : '', !c ? 'お問い合わせの送信' : '']
               .filter(Boolean)
               .join('・')}
             は、いまは行っていません。始めるときは、この表を先に書きかえます。
@@ -123,10 +135,21 @@ export function External({ back }: { back: () => void }) {
             </ul>
           </>
         ) : null}
-        {a || ad ? (
+        {a || ga || ad ? (
           <>
             <h3 class="blk-s">送信を止めたいとき</h3>
             <ul>
+              {ga ? (
+                <li>
+                  Google アナリティクス：<a href="/settings">設定</a>
+                  の「アクセス解析に協力する」を外すと、この端末からは送りません。ランダムな番号も消します。Google
+                  での情報の扱いは
+                  <a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">
+                    Google プライバシーポリシー
+                  </a>
+                  をご覧ください。
+                </li>
+              ) : null}
               {a ? (
                 <li>
                   アクセス解析：ブラウザの設定でこのサイトの保存データ（Cookie
@@ -140,7 +163,7 @@ export function External({ back }: { back: () => void }) {
           </>
         ) : null}
         <p class="sm sub">
-          このページの外への送信は、ページのセキュリティ設定（Content-Security-Policy）で、ブラウザが止めます。
+          上の表にない相手への送信は、ページのセキュリティ設定（Content-Security-Policy）で、ブラウザが止めます。
         </p>
         <BackRow back={back} />
       </div>

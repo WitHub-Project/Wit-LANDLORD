@@ -46,7 +46,7 @@ test('最後まで使っても、外へ出る通信はない（書体もこの�
   // 端末の外に送らないぶん、端末の中には残っている
   const saved = await page.evaluate(() => localStorage.getItem('ooya-v1'));
   expect(saved).toContain(CANARY_NUM);
-  // 解析を使わない版は、ランダムな ID も作らない
+  // アクセス解析は本番のオリジンでだけ動く（DEC-031）。ここでは送らず、ランダムな ID も作らない
   expect(await page.evaluate(() => localStorage.getItem('ooya-cid'))).toBeNull();
 });
 
@@ -54,8 +54,12 @@ test('CSP が、許していない外部スクリプトと通信を止める', a
   await openWith(page, sample('old'), 'why');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("default-src 'none'");
-  // 通信を許すのは、お問い合わせの送り先（Apps Script と、その応答の転送先）だけ（DEC-017）
-  expect(csp).toContain('connect-src https://script.google.com https://script.googleusercontent.com;');
+  // 通信を許すのは、お問い合わせの送り先（Apps Script と、その応答の転送先。DEC-017）と、Google アナリティクス（DEC-031）だけ
+  expect(csp).toContain(
+    'connect-src https://script.google.com https://script.googleusercontent.com https://www.google-analytics.com;',
+  );
+  // Google のスクリプトは許さない
+  expect(csp).not.toContain('googletagmanager');
   expect(csp).toContain("require-trusted-types-for 'script'");
   const result = await page.evaluate(async () => {
     const out: string[] = [];
@@ -93,13 +97,64 @@ test('CSP が、許していない外部スクリプトと通信を止める', a
 test('「外部送信について」が、実際の送信先と一致する（公開版）', async ({ page }) => {
   await openWith(page, sample('old'), 'external');
   const table = page.locator('#s-external table').first();
-  await expect(table.locator('tbody tr')).toHaveCount(1);
+  await expect(table.locator('tbody tr')).toHaveCount(2);
   // 書体はこのサイトから配るので、送信先に Google Fonts は出ない（DEC-030）
   await expect(page.locator('#s-external')).not.toContainText('Google Fonts');
   await expect(table).toContainText('Google Apps Script');
-  await expect(page.locator('#s-external')).toContainText('アクセス解析・広告は、いまは行っていません');
+  await expect(table).toContainText('Google アナリティクス');
+  await expect(page.locator('#s-external')).toContainText('広告は、いまは行っていません');
+  await expect(page.locator('#s-external')).not.toContainText('アクセス解析・広告は');
   await openWith(page, sample('old'), 'privacy');
   await expect(page.locator('#s-privacy')).toContainText('Google スプレッドシートに記録');
+});
+
+// 本番のオリジンで開いた形にして、Google アナリティクスへ送る中身を確かめる（DEC-031）。
+// 本番のアドレスへの通信はすべて手元のサーバーに、Google への通信はテストの中で受けるので、外へは出ない。
+async function asProduction(page: Page): Promise<string[]> {
+  const hits: string[] = [];
+  await page.route('https://landlord.withub.jp/**', async (route) => {
+    const u = new URL(route.request().url());
+    const res = await page.request.get(`http://127.0.0.1:4173${u.pathname}`);
+    await route.fulfill({ response: res });
+  });
+  await page.route('https://www.google-analytics.com/**', async (route) => {
+    hits.push(route.request().url() + (route.request().postData() ?? ''));
+    await route.fulfill({ status: 204 });
+  });
+  return hits;
+}
+
+test('アクセス解析（本番）: 開いた画面だけを送り、入力も結果も送らない', async ({ page }) => {
+  const hits = await asProduction(page);
+  await page.goto('https://landlord.withub.jp/');
+  await expect(page.locator('#s-why')).toBeVisible();
+  await useWholeTool(page);
+  await expect.poll(() => hits.length).toBe(STEPS.length);
+  const sent = hits.map((h) => new URL(h).searchParams);
+  expect(sent.map((p) => new URL(p.get('dl')!).pathname)).toEqual([
+    '/',
+    ...STEPS.slice(1).map((s) => `/${s}`),
+  ]);
+  const allowed = 'v tid cid sid sct seg en _et dl dt npa _fv _nsi _ss'.split(' ');
+  for (const p of sent) for (const k of p.keys()) expect(allowed).toContain(k);
+  expect(sent.map((p) => p.get('_fv'))).toEqual(['1', ...STEPS.slice(1).map(() => null)]);
+  for (const h of hits) {
+    expect(decodeURIComponent(h)).not.toContain(CANARY_NUM);
+    expect(decodeURIComponent(h)).not.toContain(CANARY_WORD);
+  }
+});
+
+test('アクセス解析（本番）: 設定で止めると、もう送らず、番号も消す', async ({ page }) => {
+  const hits = await asProduction(page);
+  await page.goto('https://landlord.withub.jp/settings');
+  await expect.poll(() => hits.length).toBe(1);
+  await page.locator('#ga-on').uncheck();
+  expect(await page.evaluate(() => localStorage.getItem('ooya-cid'))).toBeNull();
+  await page.goto('https://landlord.withub.jp/faq');
+  await expect(page.locator('#s-faq')).toBeVisible();
+  await page.goto('https://landlord.withub.jp/settings');
+  await expect(page.locator('#ga-on')).not.toBeChecked();
+  expect(hits).toHaveLength(1);
 });
 
 // 公開版のお問い合わせは、ホームページ（withub.jp）と共用の Google Apps Script に送る（DEC-017）。

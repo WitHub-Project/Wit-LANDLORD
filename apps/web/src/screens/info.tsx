@@ -1,5 +1,7 @@
 // 使い方・よくある質問・このサイトについて・サイト利用について・設定（Issue #8）。
 // 手順バーの7画面とは別の画面。「戻る」で直前の画面に戻り、判定ツールの入力はそのまま残る。
+import { useState } from 'preact/hooks';
+import { gaConfigured, gaStopped, setGaStopped } from '../net/ga';
 import { actions, type State } from '../state';
 import type { Theme } from '../theme';
 import { ScreenHeading } from '../ui';
@@ -179,6 +181,33 @@ const THEME_CHOICES: [Theme, string][] = [
   ['dark', '夜'],
 ];
 
+/** アクセス解析を止める設定（DEC-031） */
+function AnalyticsSetting() {
+  const [on, setOn] = useState(() => !gaStopped());
+  return (
+    <>
+      <h3 class="blk-s">アクセス解析</h3>
+      <label class="chk">
+        <input
+          type="checkbox"
+          id="ga-on"
+          checked={on}
+          onChange={(e) => {
+            const next = e.currentTarget.checked;
+            setGaStopped(!next);
+            setOn(next);
+          }}
+        />
+        <span>アクセス解析に協力する</span>
+      </label>
+      <p class="sm sub">
+        どの画面が開かれたかを、Google アナリティクスで数えています。入れた数字・文章と判定の結果は送りません。くわしくは
+        <a href="/external">外部送信について</a>をご覧ください。
+      </p>
+    </>
+  );
+}
+
 export function Settings({ s, back }: { s: State; back: () => void }) {
   return (
     <section class="st doc" id="s-settings">
@@ -203,6 +232,7 @@ export function Settings({ s, back }: { s: State; back: () => void }) {
         <p class="sm sub">
           「自動」は端末の設定（ライト・ダーク）に合わせます。「昼」は明るい色、「夜」は暗い場所でも目が疲れにくい落ち着いた色です。この設定は、この端末のブラウザの中にだけ保存します。
         </p>
+        {gaConfigured() ? <AnalyticsSetting /> : null}
         <BackRow back={back} />
       </div>
     </section>

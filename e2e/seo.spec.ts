@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const PAGES: [string, string, string][] = [
   ['guide', '使い方', 'いちばん近い部屋'],
+  ['criteria', '判定の基準と計算の根拠', '返済のゆとりの合格ライン'],
   ['faq', 'よくある質問', '入力した内容は、どこかに送られますか。'],
   ['about', 'このサイトについて', '物件の販売や紹介はしていません'],
   ['terms', 'サイト利用について', '判定の位置づけ'],
@@ -54,7 +55,14 @@ test.describe('JavaScript なし', () => {
       // 写真のないページでは、写真を先読みしない（DEC-029）
       await expect(page.locator('link[rel="preload"]')).toHaveCount(0);
       const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-      expect(ld['@type']).toBe('BreadcrumbList');
+      if (id === 'criteria') {
+        // 更新日のあるページは、ページの説明と更新日も書く。画面の更新日・sitemap と同じ日（DEC-032）
+        expect(ld['@graph'].map((x: { '@type': string }) => x['@type'])).toEqual(['WebPage', 'BreadcrumbList']);
+        const date = ld['@graph'][0].dateModified;
+        await expect(page.locator('#s-criteria time')).toHaveAttribute('datetime', date);
+        const map = await (await page.request.get('/sitemap.xml')).text();
+        expect(map).toContain(`/criteria</loc>\n    <lastmod>${date}</lastmod>`);
+      } else expect(ld['@type']).toBe('BreadcrumbList');
     });
 });
 

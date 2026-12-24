@@ -1,6 +1,6 @@
 // 画面の場所（URL）の決まり（DEC-019）。
 // - 判定ツールの7画面は、これまでどおり「/」の中で「#」で切りかえる（#why〜#advice）。
-// - 案内の8ページは、それぞれ自分の URL を持つ（/guide など）。検索エンジンが別のページとして扱えるように。
+// - 案内の9ページは、それぞれ自分の URL を持つ（/guide など）。検索エンジンが別のページとして扱えるように。
 //   ビルドのときに、ページごとの HTML（dist/guide.html など）を本文入りで作る（scripts/prerender.mjs）。
 // - 以前の「/#guide」のようなリンクも、そのまま「/」の中で開ける。
 import type { ScreenId } from '@ooya/schema';
@@ -19,7 +19,17 @@ export const STEPS: [ScreenId, string][] = [
   ['advice', '助言'],
 ];
 
-export const PAGES = ['contact', 'external', 'privacy', 'guide', 'faq', 'about', 'terms', 'settings'] as const;
+export const PAGES = [
+  'contact',
+  'external',
+  'privacy',
+  'guide',
+  'criteria',
+  'faq',
+  'about',
+  'terms',
+  'settings',
+] as const;
 export type Page = (typeof PAGES)[number];
 
 export const PAGE_TITLES: Record<Page, string> = {
@@ -27,6 +37,7 @@ export const PAGE_TITLES: Record<Page, string> = {
   external: '外部送信について',
   privacy: 'プライバシーポリシー',
   guide: '使い方',
+  criteria: '判定の基準と計算の根拠',
   faq: 'よくある質問',
   about: 'このサイトについて',
   terms: 'サイト利用について',
@@ -43,12 +54,17 @@ export const PAGE_DESCRIPTIONS: Record<Page, string> = {
     '「大家さんになる前に」のプライバシーポリシー。判定ツールの入力は端末の中だけに保存し、外に送りません。お問い合わせで受け取る情報の扱いも説明します。',
   guide:
     '不動産投資の判定ツール「大家さんになる前に」の使い方。背景・あなた・物件・お金を入れて「適正・条件つき・見送り」の判定、未来の年表、助言を見るまでの7つの手順。',
+  criteria:
+    '不動産投資の判定ツール「大家さんになる前に」が「適正・条件つき・見送り」を分ける条件と、DSCR・純利回り・収益還元法・IRR など7つの計算式、見本の計算例、税金の考え方と国税庁の出典。',
   faq: '「大家さんになる前に」のよくある質問。入力した内容は送られるか、判定のとおりにすればもうかるか、税金の計算の前提など、判定ツールについての疑問に答えます。',
   about:
     '「大家さんになる前に」は、不動産投資がはじめての人が、物件を買う前にその投資が自分に合っているかを確かめる無料の判定ツールです。物件の販売や紹介はしていません。',
   terms: '不動産投資の判定ツール「大家さんになる前に」の利用について。判定の位置づけ、利用のお願い、内容の変更について説明します。',
   settings: '「大家さんになる前に」の設定。画面の色（昼・夜）を選べます。',
 };
+
+/** 内容の更新日を示すページ（YYYY-MM-DD）。計算ルールか文章を変えたら、ここと sitemap.xml の lastmod を直す（DEC-032） */
+export const PAGE_DATES = { criteria: '2026-12-25' } as const satisfies Partial<Record<Page, string>>;
 
 /** 検索エンジンに載せないページ */
 export const NOINDEX_PAGES: readonly Page[] = ['settings'];

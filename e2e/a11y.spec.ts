@@ -13,6 +13,7 @@ for (const scheme of ['light', 'dark'] as const)
       'external',
       'privacy',
       'guide',
+      'criteria',
       'faq',
       'about',
       'terms',

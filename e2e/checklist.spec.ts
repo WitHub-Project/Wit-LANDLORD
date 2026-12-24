@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { BG } from '../packages/core/src/index';
 import { STEPS, expectNoBrokenText, go, openWith, sample } from './helpers';
 
-const INFO_PAGES = ['contact', 'external', 'privacy', 'guide', 'faq', 'about', 'terms', 'settings'];
+const INFO_PAGES = ['contact', 'external', 'privacy', 'guide', 'criteria', 'faq', 'about', 'terms', 'settings'];
 
 test.describe('見本8件を7画面で開いても、計算の失敗が出ない', () => {
   for (const b of BG)

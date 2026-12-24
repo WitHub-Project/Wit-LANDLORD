@@ -8,6 +8,7 @@ import { Result } from './screens/result';
 import { Story } from './screens/story';
 import { Advice } from './screens/advice';
 import { Contact } from './screens/contact';
+import { Criteria } from './screens/criteria';
 import { External, Privacy } from './screens/pages';
 import { About, Faq, Guide, Settings, Terms } from './screens/info';
 import { applyTheme } from './theme';
@@ -132,6 +133,7 @@ export function App({ initial }: { initial?: Route } = {}) {
         {route.page === 'external' ? <External back={back} /> : null}
         {route.page === 'privacy' ? <Privacy back={back} /> : null}
         {route.page === 'guide' ? <Guide back={back} /> : null}
+        {route.page === 'criteria' ? <Criteria back={back} /> : null}
         {route.page === 'faq' ? <Faq back={back} /> : null}
         {route.page === 'about' ? <About back={back} /> : null}
         {route.page === 'terms' ? <Terms back={back} /> : null}
@@ -152,7 +154,8 @@ export function App({ initial }: { initial?: Route } = {}) {
             ))}
           </nav>
           <p>
-            この判定は、入力された数字と決まった計算ルールによる目安です。投資の成果を約束するものではなく、金融・税務・法律の専門的な助言に代わるものでもありません。契約の前に、宅地建物取引士・税理士・ファイナンシャルプランナーなどに確かめてください。税金はどの名義でも概算です。
+            この判定は、入力された数字と決まった計算ルールによる目安です。投資の成果を約束するものではなく、金融・税務・法律の専門的な助言に代わるものでもありません。契約の前に、宅地建物取引士・税理士・ファイナンシャルプランナーなどに確かめてください。税金はどの名義でも概算です。判定の条件と計算式は
+            <a href={pageHref('criteria')}>判定の基準と計算の根拠</a>にまとめています。
           </p>
           <p class="brandmark">
             {/* いちばん下にあるので、画面に近づいてから読む */}

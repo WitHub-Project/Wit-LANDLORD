@@ -1,6 +1,6 @@
 // ビルドのあとに、本文を入れた HTML を作る（DEC-019。計画 B-07）。
 // - dist/index.html: 背景の画面（#why）の本文を入れる。
-// - dist/<ページ>.html: 案内の8ページ（/guide など）。題名・説明・canonical・OGP・構造化データをページごとに直す。
+// - dist/<ページ>.html: 案内の9ページ（/guide など）。題名・説明・canonical・OGP・構造化データをページごとに直す。
 //   Cloudflare は dist/guide.html を「/guide」で配る（Static Assets の html_handling の既定）。
 // 画面の部品は Vite で読みこんで、preact-render-to-string で文字列にする。
 // このあとに postbuild.mjs が、すべての HTML に CSP を書きこむ。
@@ -61,6 +61,27 @@ try {
         { '@type': 'ListItem', position: 2, name: m.PAGE_TITLES[page], item: url },
       ],
     };
+    // 更新日のあるページ（/criteria）は、ページそのものの説明と更新日も書く（DEC-032）
+    const date = m.PAGE_DATES[page];
+    const { '@context': context, ...crumbList } = crumbs;
+    const ld = date
+      ? {
+          '@context': context,
+          '@graph': [
+            {
+              '@type': 'WebPage',
+              '@id': url,
+              url,
+              name: m.PAGE_TITLES[page],
+              description: desc,
+              inLanguage: 'ja',
+              dateModified: date,
+              isPartOf: { '@type': 'WebSite', name: m.SITE_NAME, url: `${m.SITE_URL}/` },
+            },
+            crumbList,
+          ],
+        }
+      : crumbs;
     let html = template;
     html = swap(html, /<title>[^<]*<\/title>/, () => `<title>${attr(title)}</title>`, 'title');
     const robots = m.NOINDEX_PAGES.includes(page) ? '\n    <meta name="robots" content="noindex" />' : '';
@@ -88,7 +109,7 @@ try {
     html = swap(
       html,
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-      () => `<script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, '\\u003c')}</script>`,
+      () => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
       'JSON-LD',
     );
     html = withBody(html, m.renderRoute({ step: -1, page }));

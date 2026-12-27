@@ -2,9 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://landlord.withub.jp/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://landlord.withub.jp/guide</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://landlord.withub.jp/criteria</loc>
@@ -12,6 +14,19 @@
   </url>
   <url>
     <loc>https://landlord.withub.jp/faq</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://landlord.withub.jp/monthly-deficit</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://landlord.withub.jp/yield</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://landlord.withub.jp/rate-rise</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://landlord.withub.jp/about</loc>

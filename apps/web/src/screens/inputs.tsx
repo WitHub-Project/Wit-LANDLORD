@@ -6,6 +6,7 @@ import { AdSlot } from '../ads';
 import { Fields, Notes, buyerFields, homeExtraFields, homeFields, moneyFields, youFields } from './forms';
 import { GoButton, ScreenHeading } from '../ui';
 import { Hero } from './hero';
+import { ReadLinks } from './reads';
 
 /** 間取り図の部屋の絵（試作版の ART を要素にしたもの） */
 const ART: preact.JSX.Element[] = [
@@ -91,6 +92,28 @@ export function Why({ s }: { s: State }) {
             <GoButton to="you">次へ：あなたのこと</GoButton>
           </p>
           <AdSlot />
+        </div>
+        {/* このツールの説明と、疑問に答えるページへの入口（DEC-033） */}
+        <div class="card doc" id="about-tool">
+          <h2 class="blk-s">「大家さんになる前に」でわかること</h2>
+          <p>
+            「大家さんになる前に」は、不動産投資の物件を買う前に、その投資が自分の家計に合うかを確かめる無料のシミュレーションツールです。会員登録は要りません。
+          </p>
+          <ul>
+            <li>
+              <b>判定：</b>
+              家賃で返しきれるか、買値は高すぎないかなど7つの項目を採点し、「適正・条件つき・見送り」に分けます（
+              <a href="/criteria">判定の基準と計算の根拠</a>）
+            </li>
+            <li>
+              <b>未来：</b>順調・ふつう・きびしいの3つの想定で、売る年までの手残りと損得を年表にします
+            </li>
+            <li>
+              <b>助言：</b>どの数字をいくらに変えれば「適正」に届くかと、契約の前に確かめることを示します
+            </li>
+          </ul>
+          <h2 class="blk-s">計算でわかること</h2>
+          <ReadLinks />
         </div>
       </section>
     </>

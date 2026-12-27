@@ -25,7 +25,7 @@ export function External({ back }: { back: () => void }) {
   const gas = isAppsScript(config.contactUrl);
   return (
     <section class="st doc" id="s-external">
-      <ScreenHeading>外部送信について</ScreenHeading>
+      <ScreenHeading level={1}>外部送信について</ScreenHeading>
       <div class="card">
         <p>
           このサイトが、利用者の端末から外部へ送る情報を、送信先・情報の中身・使う目的に分けて示します（電気通信事業法の外部送信規律に沿った公表）。
@@ -74,7 +74,8 @@ export function External({ back }: { back: () => void }) {
                 {c && gas ? (
                   <tr>
                     <td>
-                      Google Apps Script（Google LLC）。ホームページ「Wit-Hub」（withub.jp）と共用のお問い合わせ窓口で、運営者が管理する
+                      Google Apps Script（Google
+                      LLC）。ホームページ「Wit-Hub」（withub.jp）と共用のお問い合わせ窓口で、運営者が管理する
                       Google スプレッドシートに記録します
                     </td>
                     <td>
@@ -104,7 +105,7 @@ export function External({ back }: { back: () => void }) {
         ) : null}
         {a ? (
           <>
-            <h3 class="blk-s">アクセス解析で送る情報</h3>
+            <h2 class="blk-s">アクセス解析で送る情報</h2>
             <div class="scroll">
               <table class="doc-t">
                 <thead>
@@ -137,14 +138,18 @@ export function External({ back }: { back: () => void }) {
         ) : null}
         {a || ga || ad ? (
           <>
-            <h3 class="blk-s">送信を止めたいとき</h3>
+            <h2 class="blk-s">送信を止めたいとき</h2>
             <ul>
               {ga ? (
                 <li>
                   Google アナリティクス：<a href="/settings">設定</a>
                   の「アクセス解析に協力する」を外すと、この端末からは送りません。ランダムな番号も消します。Google
                   での情報の扱いは
-                  <a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">
+                  <a
+                    href="https://policies.google.com/privacy?hl=ja"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     Google プライバシーポリシー
                   </a>
                   をご覧ください。
@@ -175,18 +180,18 @@ export function Privacy({ back }: { back: () => void }) {
   const c = contactEnabled();
   return (
     <section class="st doc" id="s-privacy">
-      <ScreenHeading>プライバシーポリシー</ScreenHeading>
+      <ScreenHeading level={1}>プライバシーポリシー</ScreenHeading>
       <div class="card">
-        <h3 class="blk-s">判定ツールに入れた内容</h3>
+        <h2 class="blk-s">判定ツールに入れた内容</h2>
         <p>
           数字・選択肢・自由記入は、あなたの端末のブラウザの中（localStorage
           の「ooya-v1」）にだけ保存します。設定で選んだ画面の色も、同じ場所に保存します。サーバーには送らず、運営者も見ることができません。消したいときは、ブラウザの設定でこのサイトのデータを消してください。
         </p>
-        <h3 class="blk-s">外部への送信</h3>
+        <h2 class="blk-s">外部への送信</h2>
         <p>
           <a href="/external">外部送信について</a>のページに、送信先・送る情報・目的をまとめています。
         </p>
-        <h3 class="blk-s">お問い合わせで受け取る情報</h3>
+        <h2 class="blk-s">お問い合わせで受け取る情報</h2>
         {c && isAppsScript(config.contactUrl) ? (
           <ul>
             <li>受け取るもの：お名前（ニックネーム可）、メールアドレス、お問い合わせの種類、内容</li>
@@ -195,7 +200,8 @@ export function Privacy({ back }: { back: () => void }) {
             </li>
             <li>
               記録のしかた：フォームの送信内容は、Google LLC が提供する Google Apps Script
-              を通じて、運営者が管理する Google スプレッドシートに記録し、あわせて運営者あてに通知メールとして送ります（ホームページ「Wit-Hub」のお問い合わせと同じ窓口です）
+              を通じて、運営者が管理する Google
+              スプレッドシートに記録し、あわせて運営者あてに通知メールとして送ります（ホームページ「Wit-Hub」のお問い合わせと同じ窓口です）
             </li>
             <li>保管期間：目的を果たしたあと、適切に削除します</li>
           </ul>
@@ -213,7 +219,7 @@ export function Privacy({ back }: { back: () => void }) {
             いまは、お問い合わせの受け付けを行っていません。受け付けを始めるときに、受け取る情報・使い道・保管期間をここに書きます。
           </p>
         )}
-        <h3 class="blk-s">このページの変更</h3>
+        <h2 class="blk-s">このページの変更</h2>
         <p>送信先や扱いを変えるときは、先にこのページと「外部送信について」を書きかえます。</p>
         <BackRow back={back} />
       </div>

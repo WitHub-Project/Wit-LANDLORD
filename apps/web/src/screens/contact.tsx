@@ -48,7 +48,7 @@ export function Contact({ back }: { back: () => void }) {
     ) : null;
   return (
     <section class="st" id="s-contact">
-      <ScreenHeading>お問い合わせ</ScreenHeading>
+      <ScreenHeading level={1}>お問い合わせ</ScreenHeading>
       <div class="card">
         <p class="eg">
           物件や家計の数字を書かなくても回答できます。判定ツールに入れた内容は、このフォームには自動で入りません。
@@ -143,7 +143,9 @@ export function Contact({ back }: { back: () => void }) {
               {err('kind')}
             </div>
             <div class="f wide">
-              <label htmlFor="c-body">内容（必須・{CONTACT_LIMITS.body.toLocaleString('ja-JP')}字まで）</label>
+              <label htmlFor="c-body">
+                内容（必須・{CONTACT_LIMITS.body.toLocaleString('ja-JP')}字まで）
+              </label>
               <textarea
                 id="c-body"
                 required

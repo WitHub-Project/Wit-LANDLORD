@@ -11,11 +11,15 @@ import { Contact } from './screens/contact';
 import { Criteria } from './screens/criteria';
 import { External, Privacy } from './screens/pages';
 import { About, Faq, Guide, Settings, Terms } from './screens/info';
+import { MonthlyDeficit, RateRise, Yield } from './screens/reads';
 import { applyTheme } from './theme';
 import {
   HOME_TITLE,
   PAGE_TITLES,
+  READS,
+  SITE_NAME,
   STEPS,
+  headTitle,
   pageHref,
   readRoute,
   stepHref,
@@ -79,10 +83,14 @@ export function App({ initial }: { initial?: Route } = {}) {
     else location.assign(stepHref(lastStep.current));
   };
   const stepId = route.page === null ? STEPS[route.step]![0] : null;
-  const title = route.page ? PAGE_TITLES[route.page] : STEPS[route.step]![1];
+  const title = route.page
+    ? headTitle(route.page)
+    : route.step === 0
+      ? HOME_TITLE
+      : `${STEPS[route.step]![1]}｜${SITE_NAME}`;
   useEffect(() => applyTheme(s.theme), [s.theme]);
   useEffect(() => {
-    document.title = route.step === 0 && !route.page ? HOME_TITLE : `${title}｜大家さんになる前に`;
+    document.title = title;
   }, [title]);
 
   return (
@@ -132,6 +140,9 @@ export function App({ initial }: { initial?: Route } = {}) {
         {route.page === 'contact' ? <Contact back={back} /> : null}
         {route.page === 'external' ? <External back={back} /> : null}
         {route.page === 'privacy' ? <Privacy back={back} /> : null}
+        {route.page === 'monthly-deficit' ? <MonthlyDeficit back={back} /> : null}
+        {route.page === 'yield' ? <Yield back={back} /> : null}
+        {route.page === 'rate-rise' ? <RateRise back={back} /> : null}
         {route.page === 'guide' ? <Guide back={back} /> : null}
         {route.page === 'criteria' ? <Criteria back={back} /> : null}
         {route.page === 'faq' ? <Faq back={back} /> : null}
@@ -143,6 +154,13 @@ export function App({ initial }: { initial?: Route } = {}) {
             {FOOT_LINKS.map(([id, label]) => (
               <a href={pageHref(id)} key={id} aria-current={route.page === id ? 'page' : undefined}>
                 {label}
+              </a>
+            ))}
+          </nav>
+          <nav class="foot-sites" aria-label="計算でわかること">
+            {READS.map((id) => (
+              <a href={pageHref(id)} key={id} aria-current={route.page === id ? 'page' : undefined}>
+                {PAGE_TITLES[id]}
               </a>
             ))}
           </nav>

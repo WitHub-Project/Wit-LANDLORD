@@ -18,9 +18,10 @@ import {
   plus,
   sampleForm,
 } from '@ooya/core';
-import { PAGE_DATES, PAGE_TITLES } from '../routes';
+import { PAGE_DATES, PAGE_TITLES, jaDate } from '../routes';
 import { ScreenHeading } from '../ui';
 import { BackRow } from './pages';
+import { ReadLinks } from './reads';
 
 const NTA = 'https://www.nta.go.jp/taxes/shiraberu/taxanswer';
 function Nta({ path, children }: { path: string; children: preact.ComponentChildren }) {
@@ -30,12 +31,6 @@ function Nta({ path, children }: { path: string; children: preact.ComponentChild
     </a>
   );
 }
-
-/** 2026-12-24 →「2026年12月24日」 */
-const jaDate = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${y}年${m}月${d}日`;
-};
 
 const bars = Object.values(BGW).map((x) => x.bar);
 const caps = Object.values(CAP);
@@ -84,7 +79,7 @@ function Example() {
   ];
   return (
     <>
-      <h3 class="blk-s">見本の数字で計算すると</h3>
+      <h2 class="blk-s">見本の数字で計算すると</h2>
       <p>
         表面利回り{pct(r.adYield)}の物件でも、空室・経費・諸費用を入れた純利回りは{pct(r.fcr)}になります。
       </p>
@@ -125,13 +120,13 @@ function Example() {
 export function Criteria({ back }: { back: () => void }) {
   return (
     <section class="st doc" id="s-criteria">
-      <ScreenHeading>{PAGE_TITLES.criteria}</ScreenHeading>
+      <ScreenHeading level={1}>{PAGE_TITLES.criteria}</ScreenHeading>
       <div class="card">
         <p>
           「大家さんになる前に」は、入力した数字を7つの項目で採点し、決まった計算ルールで「適正」「条件つき」「見送り」のどれかを出します。同じ数字を入れれば、同じ結果になります。
         </p>
 
-        <h3 class="blk-s">「適正」「条件つき」「見送り」の分け方</h3>
+        <h2 class="blk-s">「適正」「条件つき」「見送り」の分け方</h2>
         <p>
           7つの項目をそれぞれ100点満点で採点し、選んだ背景ごとの重みで平均します。その点数と、下の条件で判定が決まります。
         </p>
@@ -200,7 +195,7 @@ export function Criteria({ back }: { back: () => void }) {
           </table>
         </div>
 
-        <h3 class="blk-s">7つの項目と計算式</h3>
+        <h2 class="blk-s">7つの項目と計算式</h2>
         <p>
           「手取り家賃」は、1年の家賃から空室の分と経費を引いた額です（NOI）。家賃は、資料の家賃と相場の家賃の低いほうを使います。「総額」は、物件の値段に諸費用とリフォーム費を足した額です。
         </p>
@@ -231,7 +226,7 @@ export function Criteria({ back }: { back: () => void }) {
 
         <Example />
 
-        <h3 class="blk-s">空欄のときの目安と、先の見通し</h3>
+        <h2 class="blk-s">空欄のときの目安と、先の見通し</h2>
         <p>
           空欄は次の目安で計算し、結果の画面で「まだ仮の判定です」や「確かめること」としてお知らせします。
         </p>
@@ -258,7 +253,7 @@ export function Criteria({ back }: { back: () => void }) {
           %と見ています。建物が古くなる分として、求められる利回りは毎年0.03ポイントずつ上げます。家賃は、入力した「家賃が下がるペース」で下がります。
         </p>
 
-        <h3 class="blk-s">税金の考え方と出典</h3>
+        <h2 class="blk-s">税金の考え方と出典</h2>
         <p>
           判定に使う手残り・通算の損得・内部収益率は、税金を引く前の額です。税金を引いた後の額は参考として示しますが、どの名義でも概算で、2026年分・2027年分の制度をもとにした仮の値です。基礎控除を所得によらず58万円とするなど、実際の制度より簡単にしたところがあります。
         </p>
@@ -297,7 +292,7 @@ export function Criteria({ back }: { back: () => void }) {
           国税庁の No.1370・1391・1440・5404 は、2026年4月1日現在の法令等にもとづく内容です。
         </p>
 
-        <h3 class="blk-s">この計算でわからないこと</h3>
+        <h2 class="blk-s">この計算でわからないこと</h2>
         <p>
           判定は、入力された数字と決まった計算ルールによる目安です。投資の成果を約束するものではなく、金融・税務・法律の専門的な助言に代わるものでもありません。契約の前に、宅地建物取引士・税理士・ファイナンシャルプランナーなどに確かめてください。
         </p>
@@ -306,6 +301,16 @@ export function Criteria({ back }: { back: () => void }) {
         </p>
         <p>
           自分の数字で確かめるときは、<a href="/#why">背景を選ぶ画面</a>から始められます。
+        </p>
+
+        <h2 class="blk-s">この計算でわかること</h2>
+        <ReadLinks />
+        <p>
+          計算の考え方は、ホームページ Wit-Hub の記事「
+          <a href="https://withub.jp/articles/landlord-simulation-model/">
+            表面利回りだけで判断してはいけない
+          </a>
+          」でも説明しています。
         </p>
         <p class="sm sub">
           このページの更新日：<time dateTime={PAGE_DATES.criteria}>{jaDate(PAGE_DATES.criteria)}</time>

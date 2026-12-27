@@ -5,6 +5,18 @@ import { App } from './app';
 import type { Route } from './routes';
 
 export { HERO_SIZES, HERO_SRC, HERO_SRCSET } from './screens/hero';
-export { HOME_TITLE, NOINDEX_PAGES, PAGES, PAGE_DATES, PAGE_DESCRIPTIONS, PAGE_TITLES, SITE_NAME, SITE_URL } from './routes';
+export {
+  HOME_TITLE,
+  NOINDEX_PAGES,
+  PAGES,
+  PAGE_DATES,
+  PAGE_DESCRIPTIONS,
+  PAGE_TITLES,
+  READS,
+  READ_PUBLISHED,
+  SITE_NAME,
+  SITE_URL,
+  headTitle,
+} from './routes';
 
 export const renderRoute = (route: Route): string => renderToString(<App initial={route} />);

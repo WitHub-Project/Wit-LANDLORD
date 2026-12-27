@@ -1,6 +1,6 @@
 // あなた・物件・お金の入力欄（試作版の FORMS と同じ並びと説明文。お金の画面に名義の欄を追加）
 import { cm, norm, type Form, type NumKey } from '@ooya/core';
-import { actions } from '../state';
+import { actions, type State } from '../state';
 
 type Opt = [value: string, label: string];
 type FieldDef =
@@ -203,6 +203,53 @@ export function buyerFields(f: Form): FieldDef[] {
   return out;
 }
 
+/** 入力欄のまとまり（題と、欄の名前） */
+export type Group = [title: string, keys: readonly (keyof Form)[]];
+export const YOU_GROUPS: Group[] = [
+  ['いまの家計', ['age', 'income', 'savings', 'living']],
+  ['この投資への希望', ['goalCF', 'maxLoss', 'goalRate', 'hold', 'retire']],
+  ['これからの大きな出費', ['eventName', 'eventIn', 'eventCost']],
+];
+export const HOME_GROUPS: Group[] = [
+  ['どんな物件か', ['type', 'area', 'struct', 'builtAge']],
+  ['買うときのお金', ['price', 'fees', 'extra']],
+  ['家賃と経費', ['rent', 'market', 'vac', 'opex', 'sublease']],
+];
+/** 物件ごとに変わる欄（別の物件を判定するときに、見本に戻す） */
+export const HOME_KEYS: readonly (keyof Form)[] = [
+  ...HOME_GROUPS.flatMap(([, keys]) => keys),
+  'rentDrop',
+  'landPct',
+  'cap',
+  'exitPrice',
+];
+
+/** 見本の数字のままの欄か（空欄と、チェック・出費の種類は数えない） */
+const isSample = (s: State, x: FieldDef) =>
+  x.kind !== 'chk' && x.k !== 'eventName' && !s.touched[x.k] && String(s.f[x.k] ?? '') !== '';
+
+/** 見本の数字のままの欄の数（画面ごと） */
+export function sampleCounts(s: State) {
+  const n = (l: FieldDef[]) => l.filter((x) => isSample(s, x)).length;
+  const you = n(youFields(s.f));
+  const home = n(homeFields(s.f));
+  const money = n([...moneyFields(), ...buyerFields(s.f)]);
+  return { you, home, money, all: you + home + money };
+}
+
+export function GroupedFields({ list, groups, s }: { list: FieldDef[]; groups: Group[]; s: State }) {
+  return (
+    <>
+      {groups.map(([title, keys]) => (
+        <section class="grp" key={title}>
+          <h3>{title}</h3>
+          <Fields list={list.filter((x) => keys.includes(x.k))} s={s} />
+        </section>
+      ))}
+    </>
+  );
+}
+
 function placeholder(f: Form, k: NumKey): string {
   if (k === 'exitPrice') return '空欄で自動計算';
   if (!PH_KEYS.has(k)) return '';
@@ -210,7 +257,8 @@ function placeholder(f: Form, k: NumKey): string {
   return g !== undefined ? `目安 ${cm(g)}` : '';
 }
 
-export function Fields({ list, f }: { list: FieldDef[]; f: Form }) {
+export function Fields({ list, s }: { list: FieldDef[]; s: State }) {
+  const f = s.f;
   return (
     <div class="form">
       {list.map((x) => {
@@ -234,9 +282,30 @@ export function Fields({ list, f }: { list: FieldDef[]; f: Form }) {
             {x.h}
           </div>
         ) : null;
+        const smp = isSample(s, x);
         return (
-          <div class={`f${x.kind === 'sel' && x.wide ? ' wide' : ''}`} key={x.k}>
-            <label htmlFor={`i-${x.k}`}>{x.l}</label>
+          <div
+            class={`f${x.kind === 'sel' && x.wide ? ' wide' : ''}${smp ? ' is-smp' : ''}`}
+            tabIndex={-1}
+            key={x.k}
+          >
+            <div class="f-l">
+              <label htmlFor={`i-${x.k}`}>{x.l}</label>
+              {smp ? (
+                <button
+                  type="button"
+                  class="smp-b"
+                  aria-label={`${x.l}は見本のままです。この内容でよければ押してください`}
+                  onClick={(e) => {
+                    // 印は消えるので、フォーカスを欄のまとまりに移す（欄に移すと、スマホで文字盤が出てしまう）
+                    e.currentTarget.closest<HTMLElement>('.f')?.focus({ preventScroll: true });
+                    actions.keepSample(x.k);
+                  }}
+                >
+                  <span class="smp">見本</span>
+                </button>
+              ) : null}
+            </div>
             {help}
             <div class="w">
               {x.kind === 'sel' ? (
@@ -266,6 +335,7 @@ export function Fields({ list, f }: { list: FieldDef[]; f: Form }) {
                     value={String(f[x.k] ?? '')}
                     placeholder={placeholder(f, x.k)}
                     aria-describedby={help ? `h-${x.k}` : undefined}
+                    onFocus={smp ? (e) => e.currentTarget.select() : undefined}
                     onInput={(e) => actions.setField(x.k, e.currentTarget.value)}
                   />
                   <span class="nw">{x.u}</span>

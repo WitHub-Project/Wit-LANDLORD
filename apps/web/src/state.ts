@@ -169,7 +169,26 @@ export const actions = {
   selectBg(id: BgId) {
     const g = bgOf(id);
     const mine = Object.fromEntries(Object.keys(state.touched).map((k) => [k, state.f[k as keyof Form]]));
-    set({ f: { ...sampleForm(g.id), ...mine, bg: g.id, memo: state.f.memo ?? '' }, trial: {} });
+    set({
+      f: { ...sampleForm(g.id), ...mine, bg: g.id, memo: state.f.memo ?? '' },
+      touched: { ...state.touched, bg: 1 },
+      trial: {},
+    });
+  },
+  /** 見本の数字を、そのまま自分の数字として使う（見本の印を外す） */
+  keepSample(k: keyof Form) {
+    set({ touched: { ...state.touched, [k]: 1 } });
+  },
+  /** 別の物件を判定する: 家計とお金の数字は残し、物件の欄だけ見本に戻す */
+  nextHome(keys: readonly (keyof Form)[]) {
+    const touched = { ...state.touched };
+    const s = sampleForm(state.f.bg as BgId);
+    const f: Record<string, unknown> = { ...state.f };
+    for (const k of keys) {
+      delete touched[k];
+      f[k] = s[k];
+    }
+    set({ f: f as unknown as Form, touched, trial: {} });
   },
   setMemo(memo: string) {
     set({ f: { ...state.f, memo: memo.slice(0, 600) } });

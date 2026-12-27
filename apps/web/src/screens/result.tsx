@@ -9,6 +9,7 @@ import {
   heavyText,
   judge,
   lead,
+  leverView,
   man,
   mon,
   nameOf,
@@ -28,6 +29,7 @@ import { useMemo } from 'preact/hooks';
 import { actions, current, type State } from '../state';
 import { track } from '../net/analytics';
 import { GoButton, ScreenHeading } from '../ui';
+import { sampleCounts } from './forms';
 
 export function useJudged(s: State) {
   return useMemo(() => {
@@ -36,9 +38,69 @@ export function useJudged(s: State) {
   }, [s.f, s.trial]);
 }
 
+/** 見本のままの数字が残っていることを知らせる */
+function SampleNote({ s }: { s: State }) {
+  const n = sampleCounts(s);
+  if (!n.all) return null;
+  const go = (
+    [
+      ['you', 'あなた', n.you],
+      ['home', '物件', n.home],
+      ['money', 'お金', n.money],
+    ] as const
+  ).filter((x) => x[2] > 0);
+  return (
+    <div class="eg smp-sum">
+      <p>
+        <b>見本のままの数字が、{n.all}か所あります。</b>
+        書きかえるほど、あなたの結果に近づきます。
+      </p>
+      <p class="row">
+        {go.map(([id, label, c]) => (
+          <a href={`#${id}`} key={id}>
+            {label}
+            <b>{c}</b>
+          </a>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+/** 判定の下に、先に知りたい3つの数字を並べる */
+function KeyNumbers({ d, j }: { d: Norm; j: JudgeResult }) {
+  const lv = useMemo(() => leverView(d, j), [d, j]);
+  const third: [string, string, string] =
+    lv.kind === 'levers'
+      ? [`適正に届く${lv.items[0]![0]}`, lv.items[0]![1], lv.items[0]![2]]
+      : lv.kind === 'combo'
+        ? ['適正に届く値段', `${lv.price}以下`, `自分のお金も${lv.equity}必要`]
+        : lv.kind === 'margins'
+          ? [`${lv.items[0]![0]}`, lv.items[0]![1], '赤字にならない範囲']
+          : ['適正に届く条件', 'なし', '別の物件ともくらべる'];
+  const rows: [string, string, string, boolean][] = [
+    ['毎月の手残り', mon(j.r.cfM), d.goalCF ? `希望は月${mon(d.goalCF)}` : '税金を引く前', j.r.cfM < 0],
+    [`${d.hold}年後に売ると`, plus(j.r.h.total), '全部合わせた損得', j.r.h.total < 0],
+    [...third, false],
+  ];
+  return (
+    <div class="keys">
+      {rows.map(([a, b, c, bad]) => (
+        <div key={a} class={bad ? 'bad' : undefined}>
+          {a}
+          <b>{b}</b>
+          <span>{c}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Verdict({ d, j, s }: { d: Norm; j: JudgeResult; s: State }) {
   const u = unsure(d);
   const fl = rentFlow(d, j);
+  /** 赤字のとき、帯のどこから持ち出しになるか */
+  const over = j.r.cf < 0 ? Math.min(100, ((d.rent * 12) / fl.total) * 100) : null;
   return (
     <div id="verdict">
       <div class={`ver ${j.v}`}>
@@ -51,11 +113,8 @@ function Verdict({ d, j, s }: { d: Norm; j: JudgeResult; s: State }) {
         </div>
       </div>
       <div class="card">
-        {!Object.keys(s.touched).length ? (
-          <p class="eg">
-            見本の数字のままの結果です。「あなた」「物件」「お金」の欄を書きかえると、あなたの結果になります。
-          </p>
-        ) : null}
+        <KeyNumbers d={d} j={j} />
+        <SampleNote s={s} />
         {j.stops.length ? (
           <ul class="stops">
             {j.stops.map((x) => (
@@ -84,7 +143,13 @@ function Verdict({ d, j, s }: { d: Norm; j: JudgeResult; s: State }) {
                 />
               ) : null,
             )}
+            {over !== null ? <em style={{ left: `${over}%` }} /> : null}
           </div>
+          {over !== null ? (
+            <p class="sm over">
+              <b>赤い枠</b>が、家賃では足りず自分で出す分です。
+            </p>
+          ) : null}
           <div class="key">
             {fl.key.map((k) => (
               <div key={k.label}>
@@ -153,8 +218,16 @@ function TryPanel({ s, d, j }: { s: State; d: Norm; j: JudgeResult }) {
           ))}
         </div>
         <div class="mini" id="mini" aria-live="polite">
-          {VN[j.v]}（{j.score}点） ／ 手残り <span class="nw">月{mon(j.r.cfM)}</span> ／ {d.hold}年の通算{' '}
-          <span class="nw">{plus(j.r.h.total)}</span>
+          <span class={`mv ${j.v}`}>
+            {VN[j.v]}
+            <small>{j.score}点</small>
+          </span>
+          <span>
+            毎月の手残り<b>{mon(j.r.cfM)}</b>
+          </span>
+          <span>
+            {d.hold}年の通算<b>{plus(j.r.h.total)}</b>
+          </span>
         </div>
         <p class="row mb0">
           <button type="button" class="btn b" id="t-reset" onClick={() => actions.resetTrial()}>

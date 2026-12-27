@@ -631,3 +631,280 @@ h3 {
   outline: 3px solid #fff;
   outline-offset: -3px;
 }
+
+/* ==== 使いやすさの見直し（DEC-034） ==== */
+/* 見本の数字の印: 点線の枠と「見本」の札。書きかえるか、札を押すと、ふつうの実線の欄になる */
+.f-l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.smp {
+  flex: none;
+  border: 1px solid var(--red);
+  /* 夜は、文字との差が足りる暗い地にする */
+  background: light-dark(#fcefe2, #1f2329);
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  padding: 0 7px;
+  border-radius: 4px;
+}
+/* 指で押せる広さ（44px）にして、見た目の行の高さは変えない */
+.smp-b {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -10px -6px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+}
+.f:focus {
+  outline: none;
+}
+.f.is-smp input:not([type='checkbox']),
+.f.is-smp select {
+  border-style: dashed;
+  color: var(--sub);
+}
+/* 入力欄のまとまり */
+.kicker {
+  display: block;
+  margin-bottom: 0.35em;
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--red);
+}
+.eg + .grp {
+  margin-top: 24px;
+}
+.grp + .grp {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.grp h3 {
+  font-size: 20px;
+}
+.grp .form {
+  margin: 14px 0 0;
+}
+.grp:last-of-type {
+  margin-bottom: 24px;
+}
+/* 判断の画面の「見本のまま」の知らせ */
+.smp-sum p {
+  margin: 0.2em 0;
+}
+.smp-sum .row {
+  gap: 8px;
+  margin-top: 8px;
+}
+.smp-sum a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 2px solid var(--wall);
+  background: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+.smp-sum a b {
+  color: var(--red);
+}
+/* 先に知りたい3つの数字（間取りと同じく、壁で仕切った部屋にする） */
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  border: 4px solid var(--wall);
+  background: var(--wall);
+  margin: 14px 0 18px;
+}
+.keys div {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.keys div:nth-child(1) {
+  background: var(--tatami);
+}
+.keys div:nth-child(3) {
+  background: var(--floor);
+}
+.keys b {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.keys div.bad {
+  background: var(--bg);
+}
+.keys .bad b {
+  color: var(--stop);
+}
+.keys span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sub);
+}
+/* 家賃のゆくえ: 4つの色を見分けられる濃さにする */
+.flow,
+.key {
+  --line: light-dark(#cdc7ba, #5b6472);
+  --water: light-dark(#8db7c9, #2f6f88);
+  --floor: light-dark(#eba868, #96702a);
+  --tatami: light-dark(#2f7f6c, #86b552);
+}
+.flow {
+  position: relative;
+}
+.flow em {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  right: -5px;
+  border: 5px solid var(--stop);
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(192, 31, 31, 0.28) 7px 11px);
+}
+.over b {
+  color: var(--stop);
+}
+/* つまみを動かすあいだ、判定と手残りを画面の下に出しておく */
+.mini {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 4px 16px;
+  align-items: center;
+  background: var(--water);
+  padding: 10px 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.mini b {
+  display: block;
+  font-size: 19px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.mini .mv {
+  color: var(--c);
+  border: 4px double var(--c);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 17px;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  background: var(--bg);
+}
+.mini .mv small {
+  margin-left: 6px;
+  font-size: 13px;
+}
+/* 次へのボタン。スマホでは、画面の下にいつも出しておく */
+.gobar {
+  z-index: 3;
+  margin: 18px calc(-1 * clamp(16px, 3vw, 32px)) 0;
+  padding: 10px clamp(16px, 3vw, 32px);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.gobar .next {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.gobar-t {
+  font-weight: 700;
+}
+.memo {
+  margin-bottom: 6px;
+}
+/* 助言の終わりの、次にすること */
+.lev-top {
+  margin-top: 0;
+}
+.nexts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 4px;
+  border: 4px solid var(--wall);
+  background: var(--wall);
+  margin-top: 14px;
+}
+.nexts > div {
+  background: var(--bg);
+  padding: 14px 16px 16px;
+}
+.nexts .btn {
+  width: 100%;
+  margin-top: 6px;
+}
+@media (max-width: 600px) {
+  /* スマホでは、下へ進むとサイト名の行が上に隠れ、手順バーだけが残る（高さ 134px → 58px） */
+  .top {
+    top: -76px;
+  }
+  html {
+    scroll-padding-top: 72px;
+    /* 下に出ている「次へ」のボタンに、入力中の欄が隠れないように */
+    scroll-padding-bottom: 88px;
+  }
+  .keys {
+    grid-template-columns: 1fr 1fr;
+  }
+  .keys div {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .keys div:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .keys b {
+    font-size: 24px;
+  }
+  .gobar {
+    position: sticky;
+    bottom: 0;
+    flex-wrap: nowrap;
+  }
+  .gobar .btn {
+    padding-inline: 14px;
+  }
+  .gobar .next {
+    flex: 1 0 auto;
+  }
+  .gobar-t {
+    display: none;
+  }
+  .mini {
+    gap: 4px 12px;
+    font-size: 12px;
+  }
+  .mini b {
+    font-size: 17px;
+  }
+  .mini .mv {
+    padding: 4px 10px;
+    font-size: 15px;
+  }
+  .mini .mv small {
+    display: block;
+    margin: 0;
+    font-size: 12px;
+  }
+}

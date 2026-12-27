@@ -29,6 +29,13 @@ export async function go(page: Page, hash: string) {
   await expect(page.locator(`#s-${hash}`)).toBeVisible();
 }
 
+/** 背景の画面の自由記入欄を開いて書く（折りたたみの中にある。DEC-034） */
+export async function fillMemo(page: Page, text: string) {
+  const memo = page.locator('#memo');
+  if (!(await memo.isVisible())) await page.locator('details.memo summary').click();
+  await memo.fill(text);
+}
+
 /** 画面の文字に、計算の失敗が出ていないか */
 export async function expectNoBrokenText(page: Page) {
   const text = await page.locator('main').innerText();

@@ -1,9 +1,20 @@
 // 背景・あなた・物件・お金の画面
 import { BG, calc, loanRows, norm, watch } from '@ooya/core';
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { actions, type State } from '../state';
 import { AdSlot } from '../ads';
-import { Fields, Notes, buyerFields, homeExtraFields, homeFields, moneyFields, youFields } from './forms';
+import {
+  Fields,
+  GroupedFields,
+  HOME_GROUPS,
+  Notes,
+  YOU_GROUPS,
+  buyerFields,
+  homeExtraFields,
+  homeFields,
+  moneyFields,
+  youFields,
+} from './forms';
 import { GoButton, ScreenHeading } from '../ui';
 import { Hero } from './hero';
 import { ReadLinks } from './reads';
@@ -41,6 +52,11 @@ const ART: preact.JSX.Element[] = [
 ];
 
 export function Why({ s }: { s: State }) {
+  // はじめて来た人には、まだ選んでいない状態で見せる
+  const picked = !!s.touched.bg || s.seen > 0;
+  const bg = BG.find((b) => b.id === s.f.bg);
+  // 前に書いた事情があれば、開いて見せる（書いている途中で閉じないよう、最初に1度だけ決める）
+  const [memoOpen] = useState(() => !!s.f.memo);
   return (
     <>
       <Hero />
@@ -63,7 +79,7 @@ export function Why({ s }: { s: State }) {
                 class="room"
                 type="button"
                 data-bg={b.id}
-                aria-pressed={s.f.bg === b.id}
+                aria-pressed={picked && s.f.bg === b.id}
                 key={b.id}
                 onClick={() => actions.selectBg(b.id)}
               >
@@ -75,22 +91,24 @@ export function Why({ s }: { s: State }) {
               </button>
             ))}
           </div>
-          <h3>
-            <label htmlFor="memo">あなたの事情を、自分の言葉で（書かなくても進めます）</label>
-          </h3>
-          <p class="sm sub" id="memo-h">
-            例：「職場に来た営業の人に、節税になるとすすめられた。妻は反対している」。気になる言葉を拾って、助言に反映します。この欄の文章も、端末の外には送りません。
-          </p>
-          <textarea
-            id="memo"
-            maxLength={600}
-            aria-describedby="memo-h"
-            value={s.f.memo ?? ''}
-            onInput={(e) => actions.setMemo(e.currentTarget.value)}
-          />
-          <p class="row">
+          <details class="memo" open={memoOpen}>
+            <summary>あなたの事情を、自分の言葉で（書かなくても進めます）</summary>
+            <p class="sm sub" id="memo-h">
+              例：「職場に来た営業の人に、節税になるとすすめられた。妻は反対している」。気になる言葉を拾って、助言に反映します。この欄の文章も、端末の外には送りません。
+            </p>
+            <textarea
+              id="memo"
+              maxLength={600}
+              aria-label="あなたの事情を、自分の言葉で"
+              aria-describedby="memo-h"
+              value={s.f.memo ?? ''}
+              onInput={(e) => actions.setMemo(e.currentTarget.value)}
+            />
+          </details>
+          <div class={`row${picked ? ' gobar' : ''}`}>
+            {picked && bg ? <span class="gobar-t">「{bg.t}」</span> : null}
             <GoButton to="you">次へ：あなたのこと</GoButton>
-          </p>
+          </div>
           <AdSlot />
         </div>
         {/* このツールの説明と、疑問に答えるページへの入口（DEC-033） */}
@@ -132,16 +150,17 @@ export function You({ s }: { s: State }) {
   const { w } = useChecks(s);
   return (
     <section class="st" id="s-you">
-      <ScreenHeading>あなたのことを教えてください</ScreenHeading>
+      <ScreenHeading kicker="入力 1／3">あなたのことを教えてください</ScreenHeading>
       <div class="card">
         <p class="eg">
-          いま入っている数字は、選んだ背景に合わせた見本です。ご自分の数字に書きかえてください。
+          <b class="smp">見本</b>{' '}
+          の欄は、選んだ背景に合わせた仮の数字です。ご自分の数字に書きかえてください。同じでよければ「見本」を押すと、印が消えます。
         </p>
-        <Fields list={youFields(s.f)} f={s.f} />
+        <GroupedFields list={youFields(s.f)} groups={YOU_GROUPS} s={s} />
         <div id="g-you">
           <Notes items={w.you} />
         </div>
-        <p class="row">
+        <p class="row gobar">
           <GoButton to="why" back>
             戻る
           </GoButton>
@@ -156,20 +175,20 @@ export function Home({ s }: { s: State }) {
   const { w } = useChecks(s);
   return (
     <section class="st" id="s-home">
-      <ScreenHeading>検討している物件は</ScreenHeading>
+      <ScreenHeading kicker="入力 2／3">検討している物件は</ScreenHeading>
       <div class="card">
         <p class="eg">
           販売資料を見ながら入れてください。わからない欄は空欄のままで大丈夫です。目安の数字で計算し、結果で「確かめること」としてお知らせします。
         </p>
-        <Fields list={homeFields(s.f)} f={s.f} />
+        <GroupedFields list={homeFields(s.f)} groups={HOME_GROUPS} s={s} />
         <details>
           <summary>くわしく決めたい人向けの設定</summary>
-          <Fields list={homeExtraFields()} f={s.f} />
+          <Fields list={homeExtraFields()} s={s} />
         </details>
         <div id="g-home">
           <Notes items={w.home} />
         </div>
-        <p class="row">
+        <p class="row gobar">
           <GoButton to="you" back>
             戻る
           </GoButton>
@@ -184,9 +203,9 @@ export function Money({ s }: { s: State }) {
   const { d, r, w } = useChecks(s);
   return (
     <section class="st" id="s-money">
-      <ScreenHeading>お金はどう用意しますか</ScreenHeading>
+      <ScreenHeading kicker="入力 3／3">お金はどう用意しますか</ScreenHeading>
       <div class="card">
-        <Fields list={moneyFields()} f={s.f} />
+        <Fields list={moneyFields()} s={s} />
         <div id="loan">
           <div class="scroll">
             <table>
@@ -203,7 +222,7 @@ export function Money({ s }: { s: State }) {
           </div>
         </div>
         <h3 class="blk-s">買う名義と税</h3>
-        <Fields list={buyerFields(s.f)} f={s.f} />
+        <Fields list={buyerFields(s.f)} s={s} />
         {s.f.buyer === 'corp' ? (
           <p class="sm sub">
             役員報酬、社会保険料、法人から個人へのお金の移し方は計算しません。法人の税は「法人の手元に残る額」として概算します。
@@ -212,7 +231,7 @@ export function Money({ s }: { s: State }) {
         <div id="g-money">
           <Notes items={w.money} />
         </div>
-        <p class="row">
+        <p class="row gobar">
           <GoButton to="home" back>
             戻る
           </GoButton>

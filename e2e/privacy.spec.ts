@@ -1,7 +1,7 @@
 // 設計書9章「外部送信のテスト」と、CSP・お問い合わせ・解析の確かめ（INV-1・INV-3・INV-4）
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { validateEvent } from '../packages/schema/src/index';
-import { STEPS, go, openWith, sample } from './helpers';
+import { STEPS, fillMemo, go, openWith, sample } from './helpers';
 
 // 目印になる数字と言葉。どの通信にも出てはいけない
 const CANARY_NUM = '987654';
@@ -14,7 +14,7 @@ function record(page: Page) {
 }
 
 async function useWholeTool(page: Page) {
-  await page.locator('#memo').fill(`${CANARY_WORD}。営業に節税と言われた`);
+  await fillMemo(page, `${CANARY_WORD}。営業に節税と言われた`);
   await go(page, 'you');
   await page.locator('#i-savings').fill(CANARY_NUM);
   await go(page, 'home');

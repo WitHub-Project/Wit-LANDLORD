@@ -1,7 +1,7 @@
 // 設計書9章「そのほかの確認項目」
 import { expect, test } from '@playwright/test';
 import { BG } from '../packages/core/src/index';
-import { STEPS, expectNoBrokenText, go, openWith, sample } from './helpers';
+import { STEPS, expectNoBrokenText, fillMemo, go, openWith, sample } from './helpers';
 
 const INFO_PAGES = [
   'monthly-deficit',
@@ -29,8 +29,8 @@ test.describe('見本8件を7画面で開いても、計算の失敗が出ない
     });
 });
 
-test('幅390pxと1100pxで、横スクロールが出ない @cross', async ({ page }) => {
-  for (const width of [390, 1100]) {
+test('幅360px・390px・1100pxで、横スクロールが出ない @cross', async ({ page }) => {
+  for (const width of [360, 390, 1100]) {
     await page.setViewportSize({ width, height: 800 });
     await openWith(page, sample('tax'), 'why');
     for (const s of [...STEPS, ...INFO_PAGES]) {
@@ -67,7 +67,7 @@ test('物件の種類を「持ち家」に変えると、値段欄の名前が�
   await openWith(page, sample('old'), 'home');
   await expect(page.locator('#i-fees')).toBeVisible();
   await page.locator('#i-type').selectOption('owned');
-  await expect(page.getByLabel('もし売ったら、手元に残る額')).toBeVisible();
+  await expect(page.getByLabel('もし売ったら、手元に残る額', { exact: true })).toBeVisible();
   await expect(page.locator('#i-fees')).toHaveCount(0);
 });
 
@@ -116,7 +116,7 @@ test('自由記入に「営業」「節税」「妻が反対」「頭金なし�
   page,
 }) => {
   await openWith(page, sample('old'), 'why');
-  await page.locator('#memo').fill('営業の人に節税になると言われた。妻が反対している。頭金なしでいいらしい');
+  await fillMemo(page, '営業の人に節税になると言われた。妻が反対している。頭金なしでいいらしい');
   await go(page, 'advice');
   const memo = page.locator('#adv .blk').filter({ hasText: '書いてくれた事情について' });
   for (const t of [
@@ -208,23 +208,30 @@ test('ヘッダー: 左にサイト名、右に Wit LANDLORD のロゴ。ロゴ�
   await expect(page.locator('#s-why')).toBeVisible();
 });
 
-test('ヘッダーと手順バーは、どの画面でもスクロールしても上に残る', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 700 });
+test('スクロールしても、PCはヘッダーと手順バーが、スマホは手順バーが上に残る（DEC-034）', async ({
+  page,
+}) => {
   await openWith(page, sample('old'), 'why');
-  for (const s of [...STEPS, ...INFO_PAGES]) {
-    await page.evaluate((h) => (location.hash = h), s);
-    await page.waitForTimeout(50);
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(30);
-    const top = await page.evaluate(() => [
-      Math.round(document.querySelector('.brand-logo')!.getBoundingClientRect().top),
-      Math.round(document.querySelector('#nav')!.getBoundingClientRect().top),
-    ]);
-    // スマホ: 上の余白14px・ロゴの行50px（ロゴ25pxを上下中央）・すき間12px のあとに手順バー（Issue #10）
-    expect(top[0], s).toBeGreaterThanOrEqual(0);
-    expect(top[0], s).toBeLessThan(40);
-    expect(top[1], s).toBeLessThan(80);
-  }
+  for (const width of [390, 1100])
+    for (const s of [...STEPS, ...INFO_PAGES]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.evaluate((h) => (location.hash = h), s);
+      await page.waitForTimeout(50);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(30);
+      const top = await page.evaluate(() => [
+        Math.round(document.querySelector('.brand-logo')!.getBoundingClientRect().top),
+        Math.round(document.querySelector('#nav')!.getBoundingClientRect().top),
+      ]);
+      if (width < 600) {
+        // スマホ: 下へ進むあいだは、サイト名の行が上に隠れて、手順バーだけが残る（DEC-034）
+        expect(top[0], s).toBeLessThan(0);
+        expect(top[1], s).toBe(0);
+      } else {
+        expect(top[0], s).toBeGreaterThanOrEqual(0);
+        expect(top[1], s).toBeLessThan(100);
+      }
+    }
 });
 
 test('上部のヘッダーは以前の1.5倍の高さ。幅360pxでも横にはみ出さない（Issue #10）', async ({ page }) => {
@@ -338,4 +345,73 @@ test('フッターに初期値の出典の段落はなく、よくある質問�
     'どの名義でも概算です。2026年分・2027年分の制度をもとにした仮の値です。',
   );
   await expect(page.locator('#s-faq')).not.toContainText('税理士の確認前');
+});
+
+test('はじめて来たときは部屋が選ばれていない。選ぶと、スマホでは「次へ」が画面の下に出る（DEC-034） @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/');
+  await expect(page.locator('.room[aria-pressed="true"]')).toHaveCount(0);
+  await page.locator('[data-bg="sales"]').click();
+  await expect(page.locator('[data-bg="sales"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#s-why .next')).toBeInViewport();
+  await page.locator('#s-why .next').click();
+  await expect(page.locator('#s-you')).toBeVisible();
+});
+
+test('見本のままの欄に印がつき、書きかえるか印を押すと消え、判断の画面に残りの数が出る（DEC-034）', async ({
+  page,
+}) => {
+  await openWith(page, sample('sales'), 'you', { touched: {} });
+  const mark = (k: string) => page.locator('.f', { has: page.locator(`#i-${k}`) }).locator('.smp-b');
+  const total = async () => {
+    await go(page, 'result');
+    return Number(/が、(\d+)か所/.exec(await page.locator('.smp-sum').innerText())![1]);
+  };
+  const before = await total();
+  await go(page, 'you');
+  await expect(mark('age')).toHaveCount(1);
+  await page.locator('#i-age').fill('35');
+  await expect(mark('age')).toHaveCount(0);
+  const savings = await page.locator('#i-savings').inputValue();
+  await mark('savings').click();
+  await expect(mark('savings')).toHaveCount(0);
+  await expect(page.locator('#i-savings')).toHaveValue(savings);
+  expect(await total()).toBe(before - 2);
+  await page.reload();
+  expect(await total()).toBe(before - 2);
+});
+
+test('判断の画面に3つの数字が出て、つまみを動かすあいだ判定が見える（DEC-034） @cross', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  for (const b of BG) {
+    await openWith(page, sample(b.id), 'result');
+    await expect(page.locator('.keys > div')).toHaveCount(3);
+    await expect(page.locator('.keys')).toContainText('毎月の手残り');
+  }
+  await page.locator('#t-price').evaluate((e) => {
+    scrollTo(0, scrollY + e.getBoundingClientRect().top - 300);
+  });
+  await expect(page.locator('#t-price')).toBeInViewport();
+  await expect(page.locator('#mini')).toBeInViewport({ ratio: 0.99 });
+});
+
+test('助言の終わりから別の物件に移ると、家計は残り、物件は見本に戻り、結果はくらべる表に残る（DEC-034）', async ({
+  page,
+}) => {
+  await openWith(page, sample('sales'), 'you', { touched: {} });
+  await page.locator('#i-savings').fill('999');
+  await go(page, 'home');
+  const price = await page.locator('#i-price').inputValue();
+  await page.locator('#i-price').fill('2000');
+  await go(page, 'advice');
+  await page.locator('#next-home').click();
+  await expect(page.locator('#s-home')).toBeVisible();
+  await expect(page.locator('#i-price')).toHaveValue(price);
+  await go(page, 'you');
+  await expect(page.locator('#i-savings')).toHaveValue('999');
+  await go(page, 'result');
+  await expect(page.locator('#cmp tbody tr')).toHaveCount(1);
+  await expect(page.locator('#cmp tbody tr')).toContainText('2,000万円');
 });

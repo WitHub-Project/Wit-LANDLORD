@@ -2,6 +2,7 @@
 // 物件の税 ＝「物件ありの法人の税」−「物件なしの法人の税」。既存の法人の赤字と物件の黒字の相殺も、これで反映される。
 import type { Norm } from '../types';
 import type { TaxFactory, TaxModel } from './model';
+import { expensedFees } from './indiv';
 import { DEFAULT_START_YEAR, corpTax, taxParams, type TaxParams } from './params';
 
 /** 繰越欠損金 [金額, 使える最後の年] */
@@ -42,7 +43,7 @@ export const taxCorp: TaxFactory = (d: Norm): TaxModel => {
       const year = start + y.t - 1;
       const p = taxParams(year);
       // 法人では土地の利息の制限はない。維持費・設立費（extraCost）は経費になる
-      const re = y.noi - y.it - y.dep - (y.t === 1 ? d.fees * 0.5 : 0) - y.extraCost;
+      const re = y.noi - y.it - y.dep - (y.t === 1 ? expensedFees(d) : 0) - y.extraCost;
       lastIncome = d.corpIncome + re;
       lastPool = withPool;
       const w = corpYear(p, year, lastIncome, withPool);
@@ -56,7 +57,10 @@ export const taxCorp: TaxFactory = (d: Norm): TaxModel => {
       // 売ったもうけは、その年の法人の所得に合算する。売った損もほかの所得と相殺できる
       const year = start + t - 1;
       const p = taxParams(year);
-      return corpYear(p, year, lastIncome + gain, lastPool).tax - corpYear(p, year, lastIncome, lastPool).tax;
+      const profit = gain + expensedFees(d);
+      return (
+        corpYear(p, year, lastIncome + profit, lastPool).tax - corpYear(p, year, lastIncome, lastPool).tax
+      );
     },
   };
 };

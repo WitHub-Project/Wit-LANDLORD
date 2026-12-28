@@ -426,7 +426,9 @@ export function RateRise({ back }: { back: () => void }) {
   ).map(([id, name]) => {
     const f = sampleForm(id);
     const { d, r } = calcOf(f);
-    return { id, name, f, d, r, limit: margins(d).rate };
+    // margins は赤字になった最初の値（0.05ポイント刻み）なので、1つ手前の値を見せる
+    const red = margins(d).rate;
+    return { id, name, f, d, r, limit: red === null ? null : Math.max(0, red - 0.05) };
   });
   const [small, grow, heir] = deals as [(typeof deals)[0], (typeof deals)[0], (typeof deals)[0]];
   return (

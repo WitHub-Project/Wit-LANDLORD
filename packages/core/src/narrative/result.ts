@@ -83,9 +83,13 @@ export function explain(k: ScoreKey, d: Norm, j: JudgeResult): [string, string] 
         `${d.hold}年後に売ったときの通算です。` +
           (r.h.total < 0
             ? '入れたお金が戻りません。'
-            : r.irr !== null && r.irr < d.goalRate
-              ? `年にならすと${pct(r.irr)}で、ほしい利回り${pct(d.goalRate)}に届きません。`
-              : `年にならすと${pct(r.irr)}。ほしい利回り${pct(d.goalRate)}を満たします。`),
+            : r.irr === null
+              ? r.E > 0
+                ? '年何%かは計算できませんでした。'
+                : '自分で出すお金が0円なので、年何%かは計算できません。'
+              : r.irr < d.goalRate
+                ? `年にならすと${pct(r.irr)}で、ほしい利回り${pct(d.goalRate)}に届きません。`
+                : `年にならすと${pct(r.irr)}。ほしい利回り${pct(d.goalRate)}を満たします。`),
       ];
     case 'stress':
       return [
@@ -159,7 +163,7 @@ export function rentFlow(d: Norm, j: JudgeResult) {
   const cf = r.cf;
   const parts: FlowPart[] = [
     { label: '空室・値下がり', value: cut, color: 'line' },
-    { label: '経費', value: d.opex + r.corpYearly, color: 'water' },
+    { label: '経費', value: d.opex + r.corpYearly + r.corpFirst, color: 'water' },
     { label: 'ローン返済', value: r.ads, color: 'floor' },
     { label: '手残り', value: Math.max(0, cf), color: 'tatami' },
   ];

@@ -1,6 +1,7 @@
 // 助言の画面（設計書7章「助言」。試作版の advice・WORDS・TALK・LIST と同じ文言）
 import type { JudgeResult, Norm } from '../types';
 import { calc, type CalcOptions } from '../engine/calc';
+import { judge } from '../engine/judge';
 import { levers, margins, type Levers, type Margins } from '../engine/levers';
 import { bgOf } from '../samples';
 import { man, mon, pct, plus, VN } from './format';
@@ -268,6 +269,19 @@ export type LeverView =
   | { kind: 'combo'; price: string; equity: string; farAway: boolean }
   | { kind: 'none' };
 
+/** margins は「はじめて赤字になる値」を返すので、1つ手前の値を切り捨てて「ここまでなら赤字にならない」値にする */
+export function within(firstRed: number, step: number, digits: 0 | 1): string {
+  const p = 10 ** digits;
+  return (Math.floor(Math.max(0, firstRed - step) * p + 1e-6) / p).toFixed(digits);
+}
+
+/** 0.1万円に丸めた家賃では「適正」に届かないときは、切り上げた額を見せる */
+function shownRent(d: Norm, rent: number, opt: CalcOptions): number {
+  const m = Math.round(rent * 10) / 10;
+  const ok = judge({ ...d, market: m, rent: Math.max(m, d.rent) }, opt).v === 'go';
+  return ok ? m : Math.ceil(rent * 10 - 1e-6) / 10;
+}
+
 /** 「適正」に届く条件、または赤字にならない限界 */
 export function leverView(d: Norm, j: JudgeResult, opt: CalcOptions = {}): LeverView {
   if (j.v === 'go') {
@@ -275,16 +289,16 @@ export function leverView(d: Norm, j: JudgeResult, opt: CalcOptions = {}): Lever
     return {
       kind: 'margins',
       items: [
-        ['家賃の値下がり', mg.rent === null ? '90%まで' : mg.rent.toFixed(0) + '%まで'],
+        ['家賃の値下がり', mg.rent === null ? '90%まで' : within(mg.rent, 0.5, 0) + '%まで'],
         ...(mg.rate !== null || j.r.loan
           ? [
-              ['金利の上昇', mg.rate === null ? '12ポイント以上' : mg.rate.toFixed(1) + 'ポイントまで'] as [
-                string,
-                string,
-              ],
+              [
+                '金利の上昇',
+                mg.rate === null ? '12ポイント以上' : within(mg.rate, 0.05, 1) + 'ポイントまで',
+              ] as [string, string],
             ]
           : []),
-        ['空室の増加', mg.vac === null ? '95ポイントまで' : mg.vac.toFixed(0) + 'ポイントまで'],
+        ['空室の増加', mg.vac === null ? '95ポイントまで' : within(mg.vac, 0.5, 0) + 'ポイントまで'],
       ],
     };
   }
@@ -300,7 +314,8 @@ export function leverView(d: Norm, j: JudgeResult, opt: CalcOptions = {}): Lever
     ]);
   if (L.rate) lv.push(['金利', pct(L.rate) + '以下', 'ほかの銀行にも聞く']);
   if (L.years) lv.push(['返す期間', L.years + '年以上', `終わるのは${d.age + L.years}歳`]);
-  if (L.rent) lv.push(['ひと月の家賃', mon(L.rent) + '以上', '相場がそこまであるか調べる']);
+  if (L.rent)
+    lv.push(['ひと月の家賃', mon(shownRent(d, L.rent, opt)) + '以上', '相場がそこまであるか調べる']);
   if (lv.length) return { kind: 'levers', items: lv };
   if (L.combo)
     return {

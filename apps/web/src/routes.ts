@@ -98,10 +98,10 @@ export const PAGE_DESCRIPTIONS: Record<Page, string> = {
 
 /** 内容の更新日を示すページ（YYYY-MM-DD）。計算ルールか文章を変えたら、ここと sitemap.xml の lastmod を直す（DEC-032） */
 export const PAGE_DATES = {
-  criteria: '2026-12-25',
+  criteria: '2026-12-28',
   'monthly-deficit': '2026-12-27',
   yield: '2026-12-27',
-  'rate-rise': '2026-12-27',
+  'rate-rise': '2026-12-28',
 } as const satisfies Partial<Record<Page, string>>;
 
 /** 2026-12-24 →「2026年12月24日」 */

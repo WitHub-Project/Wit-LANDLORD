@@ -69,9 +69,35 @@ describe('設計書9章の表', () => {
     });
 });
 
+/**
+ * 売る年にお金を足す計画（売値よりローンの残りが多い）で、試作版が IRR を「計算できません」にしていた入力。
+ * 見つけられるようにしたので（DEC-035）、IRR と、IRR で決まる採点・判定・逆算は試作版と違ってよい。
+ */
+const IRR_FIXED = new Set([5, 68, 125, 135, 155, 157]);
+
+function checkIrrFixed(g: (typeof golden.synthetic)[number]) {
+  const d = norm(g.input as Form);
+  expectClose(d, g.norm, 'norm');
+  const j = judge(d, opt);
+  const { irr: _r, ...r } = strip(g.judge.r) as Record<string, unknown>;
+  const { irr: _s, ...s } = strip(g.judge.s) as Record<string, unknown>;
+  expectClose(j.r, r, 'judge.r');
+  expectClose(j.s, s, 'judge.s');
+  const { exit: _e, ...sc } = g.judge.sc;
+  expectClose(j.sc, sc, 'judge.sc');
+  expectClose(margins(d, opt), g.margins, 'margins');
+}
+
 describe('合成入力200件', () => {
-  it('すべて試作版と一致する', () => {
-    for (const g of golden.synthetic) check(g);
+  it('すべて試作版と一致する（IRR の探し方を直した6件は、IRR にかかわる値を除く）', () => {
+    golden.synthetic.forEach((g, i) => (IRR_FIXED.has(i) ? checkIrrFixed(g) : check(g)));
+  });
+  it('IRR が出るようになり、判定が「条件つき」から「適正」に変わる例', () => {
+    const g = golden.synthetic[68]!;
+    const j = judge(norm(g.input as Form), opt);
+    expect([g.judge.r.irr, g.judge.v]).toEqual([null, 'fix']);
+    expect(j.r.irr).toBeCloseTo(56.8338, 3);
+    expect(j.v).toBe('go');
   });
 });
 

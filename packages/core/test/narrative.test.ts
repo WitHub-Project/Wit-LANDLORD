@@ -38,6 +38,33 @@ import texts from './golden/texts.json' with { type: 'json' };
 
 const opt = { tax: legacyTax };
 
+/** 逆算の表示を直した見本（DEC-035）。家賃は、丸めた額でも届くように切り上げる。syn5 は IRR の探し方を直したため */
+const RENT_HINT = '相場がそこまであるか調べる';
+const LEV_FIXED: Record<string, string[][]> = {
+  old: [
+    ['値段', '1,060万円以下', 'いまより80万円安く'],
+    ['ひと月の家賃', '7万円以上', RENT_HINT],
+  ],
+  syn5: [
+    ['値段', '9,842万円以下', 'いまより2,940万円安く'],
+    ['ひと月の家賃', '93.5万円以上', RENT_HINT],
+  ],
+  syn26: [
+    ['値段', '2,090万円以下', 'いまより1,394万円安く'],
+    ['ひと月の家賃', '19.8万円以上', RENT_HINT],
+  ],
+  syn38: [
+    ['値段', '403万円以下', 'いまより330万円安く'],
+    ['ひと月の家賃', '7.1万円以上', RENT_HINT],
+  ],
+};
+/** 頭金0円で年何%かを出せないときの文（DEC-035） */
+const noEquityText = (p: string) =>
+  p.replace(
+    /年にならすと—。ほしい利回り[\d.]+%を満たします。/,
+    '自分で出すお金が0円なので、年何%かは計算できません。',
+  );
+
 describe.each(texts.map((t) => [t.id, t] as const))('%s', (_id, g) => {
   const f = g.f as Form;
   const d = norm(f);
@@ -68,7 +95,7 @@ describe.each(texts.map((t) => [t.id, t] as const))('%s', (_id, g) => {
         const [val, p] = explain(k, d, j);
         return { h3: nameOf(k, d) + stat(j.sc[k])[1], val, p, bar: `${Math.round(j.sc[k])}点` };
       }),
-    ).toEqual(g.checks);
+    ).toEqual(g.checks.map((x) => ({ ...x, p: noEquityText(x.p) })));
     expect(detailRows(d, j)).toEqual(g.detailRows);
     expect(yearRows(d, j)).toEqual(g.yearRows);
     expect(scoringText(j)).toBe(g.scoring);
@@ -103,8 +130,15 @@ describe.each(texts.map((t) => [t.id, t] as const))('%s', (_id, g) => {
     expect(g.leverH).toContain(leverHeading(j.v));
     const lv = leverView(d, j, opt);
     if (lv.kind === 'margins')
-      expect(lv.items.map((x) => [...x, '1年目、それだけが起きた場合'])).toEqual(g.lev);
-    else if (lv.kind === 'levers') expect(lv.items).toEqual(g.lev);
+      // 試作版は、はじめて赤字になる値を丸めて出していた。いまは赤字にならない値（切り捨て）を出す（DEC-035）
+      lv.items.forEach(([label, value], i) => {
+        const [gl, gv, gn] = g.lev[i] as [string, string, string];
+        expect([label, '1年目、それだけが起きた場合']).toEqual([gl, gn]);
+        const diff = parseFloat(gv) - parseFloat(value);
+        expect(diff).toBeGreaterThanOrEqual(0);
+        expect(diff).toBeLessThanOrEqual(label === '金利の上昇' ? 0.11 : 1);
+      });
+    else if (lv.kind === 'levers') expect(lv.items).toEqual(LEV_FIXED[g.id] ?? g.lev);
     else expect(g.lev).toEqual([]);
     expect(lv.kind === 'margins' ? [] : [leverText(lv)]).toEqual(g.levP);
     expect(talkTips(d).map((x, i) => [`「${x[0]}」`, x[1], i < 2])).toEqual(g.talk);

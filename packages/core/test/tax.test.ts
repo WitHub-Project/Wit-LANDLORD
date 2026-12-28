@@ -57,7 +57,12 @@ describe('T1 給与所得の個人', () => {
     });
     const salary = d.income - p26.salaryDeduction(d.income);
     const social = d.income * p26.socialRate;
-    const tax = (inc: number) => personalTax(p26, Math.max(0, inc - social - p26.basic));
+    const tax = (inc: number) =>
+      personalTax(
+        p26,
+        Math.max(0, inc - social - p26.basic(inc)),
+        Math.max(0, inc - social - p26.basicResident),
+      );
     expect(y.tax).toBeCloseTo(tax(salary + re) - tax(salary), 9);
   });
   it('税にかかわらない値は旧方式と同じ。税の値だけが変わる', () => {
@@ -173,11 +178,11 @@ describe('売るときの税', () => {
     expect(y6.saleTax / y5.saleTax).toBeLessThan(1);
   });
   it('法人は売った損もほかの所得と相殺できる（売った年の税が減る）', () => {
-    const r = calc(taxSample({ buyer: 'corp', corpIncome: 1000, exitPrice: 3000 }));
+    const r = calc(taxSample({ buyer: 'corp', corpIncome: 1000, exitPrice: 2500 }));
     expect(r.h.saleTax).toBeLessThan(0);
   });
   it('個人は売った損を相殺しない', () => {
-    const r = calc(taxSample({ exitPrice: 3000 }));
+    const r = calc(taxSample({ exitPrice: 2500 }));
     expect(r.h.saleTax).toBe(0);
   });
 });

@@ -153,6 +153,8 @@ export interface CalcResult {
   tcr: number;
   /** 法人の維持費（年）。法人を新しくつくる場合だけ。それ以外は 0 */
   corpYearly: number;
+  /** 法人をつくる費用（1年目だけ）。法人を新しくつくる場合だけ。それ以外は 0 */
+  corpFirst: number;
 }
 
 export type Scores = Record<ScoreKey, number>;

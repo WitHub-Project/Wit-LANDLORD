@@ -125,11 +125,12 @@ export function calc(d: Norm, sc: ScenarioMods = {}, opt: CalcOptions = {}): Cal
     dscr: loan ? noi / ads : null,
     ltv: d.price ? (loan / d.price) * 100 : 0,
     fair: Math.max(0, noi) / (d.cap / 100),
-    be: rentM ? 100 - ((ads + d.opex) / (rentM * 12)) * 100 : 0,
+    be: rentM ? 100 - ((ads + d.opex + corpYearly) / (rentM * 12)) * 100 : 0,
     irr: E > 0 ? irr(flows) : null,
     npv: flows.reduce((s, c, i) => s + c / (1 + gr) ** i, 0),
     tcr: d.price ? ((noi + y1.gross - d.price) / d.price) * 100 : 0,
     corpYearly,
+    corpFirst,
   };
 }
 

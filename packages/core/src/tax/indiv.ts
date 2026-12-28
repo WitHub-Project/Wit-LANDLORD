@@ -30,6 +30,8 @@ export function indivYear(d: Norm, p: TaxParams, year: number, re: number | null
   const blue = blueDeduction(d, p);
   const blueUsed = Math.min(blue, Math.max(0, business));
   let total = salary + business - blueUsed;
+  // 基礎控除の段は、繰り越した損失を引く前の合計所得で決まる
+  const basic = p.basic(Math.max(0, total));
   const next: Pool = pool.filter(([, until]) => until >= year).map(([a, u]) => [a, u]);
   if (total < 0) {
     // 通算しきれない赤字: 青色申告の個人事業主は3年繰り越す。それ以外は切り捨てる
@@ -44,16 +46,27 @@ export function indivYear(d: Norm, p: TaxParams, year: number, re: number | null
     }
   }
   const social = (Math.max(0, d.income) + Math.max(0, biz - Math.min(blue, Math.max(0, biz)))) * p.socialRate;
-  const taxable = Math.max(0, total - social - p.basic);
+  const taxable = Math.max(0, total - social - basic);
+  const residentTaxable = Math.max(0, total - social - p.basicResident);
   // 個人事業税（5棟10室以上のとき）: 5% ×（事業所得 ＋ RE − 事業主控除）
   const bizTax =
     d.buyer === 'sole' && d.bizScale ? Math.max(0, business - p.bizOwnerDeduction) * p.bizTaxRate : 0;
-  return { tax: personalTax(p, taxable) + bizTax, pool: next.filter(([a]) => a > 1e-9), bizTax };
+  return {
+    tax: personalTax(p, taxable, residentTaxable) + bizTax,
+    pool: next.filter(([a]) => a > 1e-9),
+    bizTax,
+  };
 }
+
+/**
+ * 1年目に経費にした諸費用（半分と見る）。売るときの帳簿上の価額（取得費）には入れられないので、
+ * calc が渡す「売ったもうけ」に足しもどす（国税庁 No.3252。DEC-035）
+ */
+export const expensedFees = (d: Pick<Norm, 'fees'>) => d.fees * 0.5;
 
 /** 物件の税務上のもうけ（RE）。赤字のうち土地を買うための利息にあたる分は通算しない */
 export function realEstateIncome(d: Norm, y: TaxYearInput): number {
-  let re = y.noi - y.it - y.dep - (y.t === 1 ? d.fees * 0.5 : 0) - y.extraCost;
+  let re = y.noi - y.it - y.dep - (y.t === 1 ? expensedFees(d) : 0) - y.extraCost;
   if (re < 0) re = -Math.max(0, -re - y.it * y.land);
   return re;
 }
@@ -76,7 +89,7 @@ export const taxIndiv: TaxFactory = (d: Norm): TaxModel => {
       // 分離課税。6年目以降の売却を長期とする。売った損はほかの所得と相殺しない。持ち家の特例は計算しない（B-01）
       if (d.owned) return 0;
       const p = taxParams(start + t - 1);
-      return Math.max(0, gain) * (t > 5 ? p.saleLong : p.saleShort);
+      return Math.max(0, gain + expensedFees(d)) * (t > 5 ? p.saleLong : p.saleShort);
     },
   };
 };

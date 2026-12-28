@@ -20,11 +20,16 @@ export function lerp(x: number, p: readonly (readonly [number, number])[]): numb
   return p[p.length - 1]![1];
 }
 
-/** 内部収益率（%）。−95%〜300% を二分法で90回。答えがその範囲になければ null */
+/**
+ * 内部収益率（%）。−95%〜300% を二分法で90回。答えがその範囲になければ null。
+ * 売る年にお金を足す計画（売値よりローンの残りが多い）では −95% の側の符号が逆になるので、
+ * 合計がプラスなら 0%〜300% で探す（試作版は「計算できません」になっていた。DEC-035）
+ */
 export function irr(cf: readonly number[]): number | null {
   const f = (r: number) => cf.reduce((s, c, i) => s + c / (1 + r) ** i, 0);
   let a = -0.95;
   let b = 3;
+  if (!(f(a) > 0)) a = 0;
   if (!(f(a) > 0 && f(b) < 0)) return null;
   for (let i = 0; i < 90; i++) {
     const m = (a + b) / 2;

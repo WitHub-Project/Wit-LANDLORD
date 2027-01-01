@@ -18,8 +18,8 @@
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
     "preact-render-to-string": "^6.8.4",
-    "vite": "^8.4.2",
+    "vite": "^8.4.6",
     "vite-plugin-singlefile": "^2.3.4",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.177.0"
   }
 }
